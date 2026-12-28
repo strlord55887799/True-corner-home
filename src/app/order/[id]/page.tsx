@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getOrder } from "@/lib/checkout";
+import { money } from "@/lib/catalog";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Order" };
+
+export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const order = await getOrder(id);
+  if (!order) notFound();
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <h1 className="font-serif text-4xl text-forest">Order received</h1>
+      <p className="mt-3 text-muted">
+        {order.payment_mode === "demo"
+          ? "This was a demo order. No payment was charged."
+          : "Thank you. The shop has your order."}
+      </p>
+      <div className="mt-6 rounded-2xl border border-line bg-paper p-5">
+        <p className="text-sm text-muted">Order {order.id}</p>
+        <p className="mt-1">{order.customer_name}</p>
+        <p className="text-sm text-muted">{order.customer_email}</p>
+        <ul className="mt-4 space-y-2 text-sm">
+          {order.items.map((item) => (
+            <li key={item.id} className="flex justify-between gap-3">
+              <span>
+                {item.name} × {item.quantity}
+              </span>
+              <span>{money(item.lineTotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex justify-between text-sm">
+          <span>Shipping</span>
+          <span>{order.shipping_cents === 0 ? "Free" : money(order.shipping_cents / 100)}</span>
+        </div>
+        <div className="mt-2 flex justify-between font-medium">
+          <span>Total</span>
+          <span>{money(order.total_cents / 100)}</span>
+        </div>
+      </div>
+      <Link href="/shop" className="mt-6 inline-block text-forest underline">
+        Keep shopping
+      </Link>
+    </div>
+  );
+}

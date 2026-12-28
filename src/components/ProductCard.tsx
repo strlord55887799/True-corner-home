@@ -1,0 +1,36 @@
+import Image from "next/image";
+import Link from "next/link";
+import { money, type Bundle, type Product } from "@/lib/catalog";
+import { AddToCartButton } from "./AddToCartButton";
+
+export function ProductCard({ item }: { item: Product | Bundle }) {
+  const href = "productIds" in item ? `/bundle/${item.id}` : `/product/${item.id}`;
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
+      <Link href={href} className="relative block aspect-square bg-cream">
+        <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(max-width: 640px) 100vw, 33vw" />
+      </Link>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-muted">{item.category}</p>
+            <h3 className="mt-1 font-serif text-xl leading-tight">
+              <Link href={href}>{item.name}</Link>
+            </h3>
+          </div>
+          <p className="shrink-0 font-medium">{money(item.price)}</p>
+        </div>
+        {item.placeholder ? (
+          <p className="rounded-full bg-cream px-2 py-1 text-xs text-muted">Placeholder — Dan can edit</p>
+        ) : null}
+        <p className="line-clamp-3 text-sm text-muted">{item.description}</p>
+        <div className="mt-auto flex items-center gap-2">
+          <AddToCartButton id={item.id} inStock={item.inStock} />
+          <Link href={href} className="text-sm text-forest underline-offset-2 hover:underline">
+            Details
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

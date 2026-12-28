@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useMemo, useState } from "react";
+import { useCart } from "./CartProvider";
+import { getSellable, money, shippingFor, store } from "@/lib/catalog";
+
+function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const { lines, ready, clear } = useCart();
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const items = useMemo(
+    () =>
+      lines
+        .map((line) => {
+          const item = getSellable(line.id);
+          return item ? { ...line, item } : null;
+        })
+        .filter((line) => line !== null),
+    [lines],
+  );
+  const subtotal = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
+  const shipping = shippingFor(subtotal);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setPending(true);
+    const form = new FormData(event.currentTarget);
+    const customer = {
+      name: String(form.get("name") ?? ""),
+      email: String(form.get("email") ?? ""),
+      phone: String(form.get("phone") ?? ""),
+      line1: String(form.get("line1") ?? ""),
+      line2: String(form.get("line2") ?? ""),
+      city: String(form.get("city") ?? ""),
+      state: String(form.get("state") ?? ""),
+      postal: String(form.get("postal") ?? ""),
+      notes: String(form.get("notes") ?? ""),
+    };
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ items: lines, customer }),
+      });
+      const data = (await response.json()) as { error?: string; url?: string; orderId?: string };
+      if (!response.ok) throw new Error(data.error || "Checkout failed.");
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      if (data.orderId) {
+        clear();
+        router.push(`/order/${data.orderId}`);
+        return;
+      }
+      throw new Error("Checkout did not finish.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Checkout failed.");
+      setPending(false);
+    }
+  }
+
+  if (!ready) return <p className="mt-6 text-muted">Loading checkout…</p>;
+  if (items.length === 0) {
+    return (
+      <div className="mt-6 rounded-2xl border border-line bg-paper p-6">
+        <p>Your cart is empty.</p>
+        <Link href="/shop" className="mt-4 inline-block text-forest underline">
+          Back to the shop
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-6 space-y-5">
+      {params.get("canceled") ? (
+        <p className="rounded-2xl border border-line bg-paper p-4 text-sm">Checkout was canceled. Your cart is still here.</p>
+      ) : null}
+      <div className="rounded-2xl border border-line bg-paper p-4">
+        <p className="font-medium">{payments === "demo" ? "Demo checkout" : "Pay with Stripe"}</p>
+        <p className="mt-1 text-sm text-muted">
+          {payments === "demo"
+            ? "No card is charged. The order is saved so the shop owner can see it."
+            : "You will finish payment on Stripe’s secure checkout page."}
+        </p>
+        <ul className="mt-3 space-y-1 text-sm">
+          {items.map((line) => (
+            <li key={line.id} className="flex justify-between gap-3">
+              <span>
+                {line.item.name} × {line.quantity}
+              </span>
+              <span>{money(line.item.price * line.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex justify-between text-sm">
+          <span>Shipping</span>
+          <span>{shipping === 0 ? "Free" : money(shipping)}</span>
+        </div>
+        <div className="mt-2 flex justify-between font-medium">
+          <span>Total</span>
+          <span>{money(subtotal + shipping)}</span>
+        </div>
+        <p className="mt-2 text-xs text-muted">Free shipping over {money(store.freeShippingOver)}.</p>
+      </div>
+
+      <div className="grid gap-3 rounded-2xl border border-line bg-paper p-4">
+        <Field name="name" label="Full name" autoComplete="name" required />
+        <Field name="email" label="Email" type="email" autoComplete="email" required />
+        <Field name="phone" label="Phone (optional)" type="tel" autoComplete="tel" />
+        <Field name="line1" label="Street address" autoComplete="address-line1" required />
+        <Field name="line2" label="Apartment, suite (optional)" autoComplete="address-line2" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field name="city" label="City" autoComplete="address-level2" required />
+          <Field name="state" label="State" autoComplete="address-level1" required />
+          <Field name="postal" label="ZIP" autoComplete="postal-code" required />
+        </div>
+        <label className="text-sm">
+          Order notes (optional)
+          <textarea name="notes" rows={3} className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
+        </label>
+      </div>
+
+      {error ? <p className="text-sm text-clay">{error}</p> : null}
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-full bg-forest px-4 py-3 font-medium text-paper disabled:opacity-60"
+      >
+        {pending ? "Working…" : payments === "demo" ? "Place demo order" : "Continue to Stripe"}
+      </button>
+    </form>
+  );
+}
+
+function Field({
+  name,
+  label,
+  type = "text",
+  autoComplete,
+  required,
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  autoComplete?: string;
+  required?: boolean;
+}) {
+  return (
+    <label className="text-sm">
+      {label}
+      <input
+        name={name}
+        type={type}
+        autoComplete={autoComplete}
+        required={required}
+        className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+      />
+    </label>
+  );
+}
+
+export function CheckoutForm({ payments }: { payments: "demo" | "stripe" }) {
+  return (
+    <Suspense fallback={<p className="mt-6 text-muted">Loading checkout…</p>}>
+      <CheckoutFormInner payments={payments} />
+    </Suspense>
+  );
+}

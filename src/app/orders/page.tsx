@@ -1,0 +1,92 @@
+import { headers } from "next/headers";
+import { listOrders } from "@/lib/checkout";
+import { money } from "@/lib/catalog";
+import { sql } from "@/lib/db";
+import { getOwner } from "@/lib/owner";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Orders", robots: { index: false, follow: false } };
+
+type ContactMessage = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  message: string;
+};
+
+export default async function OrdersPage() {
+  const owner = await getOwner(await headers());
+  if (!owner) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="font-serif text-4xl text-forest">Orders</h1>
+        <p className="mt-4 text-muted">This page is for the shop owner. Sign in with Grok Bot to view orders.</p>
+      </div>
+    );
+  }
+
+  const orders = await listOrders();
+  const messages = await sql<ContactMessage>(
+    "select id, created_at, name, email, message from contact_messages order by created_at desc limit 100",
+  );
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8">
+      <h1 className="font-serif text-4xl text-forest">Orders</h1>
+      <p className="mt-2 text-sm text-muted">
+        Signed in as {owner.kind === "person" ? owner.name || owner.email || "owner" : owner.name}.
+        {owner.simulated ? " Local preview uses a simulated viewer." : ""}
+      </p>
+      {orders.length === 0 ? (
+        <p className="mt-6 rounded-2xl border border-line bg-paper p-5">No orders yet.</p>
+      ) : (
+        <div className="mt-6 space-y-4">
+          {orders.map((order) => (
+            <article key={order.id} className="rounded-2xl border border-line bg-paper p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium">{order.customer_name}</p>
+                  <p className="text-sm text-muted">{order.customer_email}</p>
+                </div>
+                <p className="text-sm">
+                  {order.payment_mode === "demo" ? "Demo" : "Stripe"} · {money(order.total_cents / 100)}
+                </p>
+              </div>
+              <p className="mt-2 text-sm text-muted">
+                {order.shipping_line1}
+                {order.shipping_line2 ? `, ${order.shipping_line2}` : ""}, {order.shipping_city}, {order.shipping_state}{" "}
+                {order.shipping_postal}
+              </p>
+              <ul className="mt-3 space-y-1 text-sm">
+                {order.items.map((item) => (
+                  <li key={`${order.id}-${item.id}`}>
+                    {item.name} × {item.quantity}
+                  </li>
+                ))}
+              </ul>
+              {order.notes ? <p className="mt-2 text-sm">Notes: {order.notes}</p> : null}
+              <p className="mt-2 text-xs text-muted">{order.id}</p>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <h2 className="mt-10 font-serif text-3xl text-forest">Messages</h2>
+      {messages.length === 0 ? (
+        <p className="mt-4 rounded-2xl border border-line bg-paper p-5">No messages yet.</p>
+      ) : (
+        <div className="mt-4 space-y-3">
+          {messages.map((message) => (
+            <article key={message.id} className="rounded-2xl border border-line bg-paper p-4">
+              <p className="font-medium">
+                {message.name} · {message.email}
+              </p>
+              <p className="mt-2 text-sm">{message.message}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

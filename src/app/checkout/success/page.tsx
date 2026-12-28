@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { fulfillStripeSession } from "@/lib/checkout";
+import { money } from "@/lib/catalog";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Order confirmed" };
+
+export default async function CheckoutSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  const { session_id: sessionId } = await searchParams;
+  if (!sessionId) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="font-serif text-4xl text-forest">Checkout</h1>
+        <p className="mt-4">No checkout session was found.</p>
+        <Link href="/shop" className="mt-4 inline-block text-forest underline">
+          Back to the shop
+        </Link>
+      </div>
+    );
+  }
+
+  try {
+    const order = await fulfillStripeSession(sessionId);
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="font-serif text-4xl text-forest">Thank you</h1>
+        <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>
+        <p className="mt-2">Total {money(order.total_cents / 100)}</p>
+        <Link href={`/order/${order.id}`} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
+          View order
+        </Link>
+      </div>
+    );
+  } catch (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="font-serif text-4xl text-forest">Payment received?</h1>
+        <p className="mt-3 text-muted">
+          {error instanceof Error ? error.message : "We could not confirm this checkout yet."}
+        </p>
+        <Link href="/contact" className="mt-4 inline-block text-forest underline">
+          Contact the shop
+        </Link>
+      </div>
+    );
+  }
+}
