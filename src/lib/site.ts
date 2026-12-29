@@ -51,9 +51,17 @@ export function googleCategory(category: string): string {
     case "Home Decor":
       return "Home & Garden > Decor";
     case "Kitchen":
+    case "Kitchen & Dining":
       return "Home & Garden > Kitchen & Dining";
+    case "Bath":
+      return "Home & Garden > Bathroom Accessories";
+    case "Outdoor & Garden":
+      return "Home & Garden > Lawn & Garden";
+    case "Seasonal":
+      return "Home & Garden > Decor";
     case "Storage":
     case "Organization":
+    case "Storage & Organization":
       return "Home & Garden > Household Supplies > Storage & Organization";
     case "Laundry":
       return "Home & Garden > Household Supplies > Laundry Supplies";

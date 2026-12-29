@@ -14,13 +14,17 @@ const PAGE_SIZE = 24;
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string; page?: string }>;
+  searchParams: Promise<{ category?: string; subcategory?: string; q?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const category = params.category || "All";
+  const subcategory = params.subcategory || "";
   const query = params.q || "";
   const page = Math.max(1, Number(params.page) || 1);
-  const results = searchCatalog(query, category);
+  const results = searchCatalog(query, category, subcategory);
+  const subcategories = category === "All" || category === "Bundles"
+    ? []
+    : [...new Set(searchCatalog("", category).products.map((product) => product.subcategory).filter(Boolean))] as string[];
   const items = [
     ...(category === "All" || category === "Bundles" || category === "" ? results.bundles : []),
     ...(category === "Bundles" ? [] : results.products),
@@ -30,10 +34,12 @@ export default async function ShopPage({
   const visible = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const options = ["All", ...categories(), ...(bundles.length > 0 ? ["Bundles"] : [])];
 
-  function href(next: { category?: string; page?: number }) {
+  function href(next: { category?: string; subcategory?: string; page?: number }) {
     const search = new URLSearchParams();
     const nextCategory = next.category ?? category;
+    const nextSub = next.subcategory ?? (next.category && next.category !== category ? "" : subcategory);
     if (nextCategory && nextCategory !== "All") search.set("category", nextCategory);
+    if (nextSub) search.set("subcategory", nextSub);
     if (query) search.set("q", query);
     if ((next.page ?? 1) > 1) search.set("page", String(next.page));
     const value = search.toString();
@@ -48,6 +54,7 @@ export default async function ShopPage({
       </p>
       <form className="mt-6" action="/shop">
         {category !== "All" ? <input type="hidden" name="category" value={category} /> : null}
+        {subcategory ? <input type="hidden" name="subcategory" value={subcategory} /> : null}
         <label className="block text-sm font-medium" htmlFor="shop-search">
           Search
         </label>
@@ -77,6 +84,25 @@ export default async function ShopPage({
           </Link>
         ))}
       </div>
+      {subcategories.length > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link
+            href={href({ subcategory: "", page: 1 })}
+            className={`rounded-full px-3 py-1 text-sm ${subcategory === "" ? "bg-forest text-paper" : "border border-line bg-paper"}`}
+          >
+            All {category}
+          </Link>
+          {subcategories.map((option) => (
+            <Link
+              key={option}
+              href={href({ subcategory: option, page: 1 })}
+              className={`rounded-full px-3 py-1 text-sm ${subcategory === option ? "bg-forest text-paper" : "border border-line bg-paper"}`}
+            >
+              {option}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {visible.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-line bg-paper p-6 text-muted">No products match that search.</p>
       ) : (
