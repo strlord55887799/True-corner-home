@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { articles } from "@/lib/articles";
 import { categoryPages } from "@/lib/category-seo";
 import { featuredBundles, getProduct } from "@/lib/catalog";
-import { homepageHeroIds } from "@/lib/hero-copy";
+import { homepageHeroButtonId, homepageHeroIds } from "@/lib/hero-copy";
 import { guides } from "@/lib/guides";
 import { HOME_OG_ALT, HOME_OG_TITLE, homeHeroSupport, homeMeta } from "@/lib/seasonal-copy";
 import { pageMetadata } from "@/lib/site";
@@ -38,8 +38,8 @@ export default async function HomePage() {
           <h1 className="mt-3 font-serif text-4xl leading-tight text-forest sm:text-5xl">A fresh start for every room</h1>
           <p className="mt-4 max-w-xl text-lg text-muted">{homeHeroSupport()}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href="/shop/storage-organization" className="rounded-full bg-forest px-5 py-3 text-center font-medium text-paper">
-              Shop home organization
+            <Link href={`/product/${homepageHeroButtonId}`} className="rounded-full bg-forest px-5 py-3 text-center font-medium text-paper">
+              Shop Magic Static Duster
             </Link>
             <Link href="/shop" className="rounded-full border border-forest px-5 py-3 text-center font-medium text-forest">
               Shop all home goods

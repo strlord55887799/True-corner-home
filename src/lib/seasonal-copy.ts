@@ -18,20 +18,20 @@ export function holidayNoteActive(now = new Date()): boolean {
   return chicagoStamp(now) < "2027-01-01 00:00";
 }
 
-export const BUNDLE_BANNER = "New year, tidy home. Shop bundles from $45.99 with free shipping.";
+export const BUNDLE_BANNER = "New year, tidy home. Shop bundles and save.";
 
 export function offerBanner(now = new Date()): string {
   if (jan10Active(now)) {
-    return "New Year savings: Use JAN10 for 10% off through Jan 31. Free shipping on orders of $45+.";
+    return "New Year savings: Use JAN10 for 10% off through Jan 31. Valid through January 31, 2027. Excludes bundles and sale-priced items. Free shipping on orders of $45+.";
   }
-  return "Free shipping on orders of $45+ · New customer? Use WELCOME10 for 10% off your first order.";
+  return "Free shipping on orders of $45+ · New customer? Use WELCOME10 for 10% off your first order. First orders only. Excludes bundles and sale-priced items.";
 }
 
 export function discountHint(now = new Date()): string {
   if (jan10Active(now)) {
-    return "Enter JAN10 for 10% off. Valid through January 31, 2027. Excludes bundles. Free shipping when your subtotal is $45 or more after discounts. JAN10 and WELCOME10 cannot be combined.";
+    return "Enter JAN10 for 10% off. Valid through January 31, 2027. Excludes bundles and sale-priced items. Free shipping when your subtotal is $45 or more after discounts. JAN10 and WELCOME10 cannot be combined.";
   }
-  return "First order? Enter WELCOME10 for 10% off. Excludes bundles. Free shipping when your subtotal is $45 or more after discounts.";
+  return "First order? Enter WELCOME10 for 10% off. First orders only. Excludes bundles and sale-priced items. Free shipping when your subtotal is $45 or more after discounts.";
 }
 
 export function homeHeroSupport(now = new Date()): string {

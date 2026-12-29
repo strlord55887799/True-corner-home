@@ -15,6 +15,7 @@ export type Product = {
   bestSeller?: boolean;
   brand?: string;
   subcategory?: string;
+  noDiscount?: boolean;
 };
 
 export type Bundle = {
@@ -100,6 +101,14 @@ export function bundleSavings(bundle: Bundle): number {
   const separate = bundleDelivered(bundleItemTotal(bundle.productIds));
   const bundled = bundleDelivered(bundle.price);
   return Math.round((separate - bundled) * 100) / 100;
+}
+
+export function bundleSavingsText(bundle: Bundle): string {
+  const savings = money(bundleSavings(bundle));
+  if (bundle.price < store.freeShippingOver) {
+    return `Save ${savings} compared with buying separately.`;
+  }
+  return `Save ${savings} compared with buying separately. Free shipping included.`;
 }
 
 export function money(amount: number): string {
@@ -213,6 +222,19 @@ export function cartItemView(id: string): CartItemView | undefined {
   const item = getSellable(id);
   if (!item) return undefined;
   return { id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock };
+}
+
+export function cartCategoryUpsells(cartIds: string[], limit = 3): CartItemView[] {
+  const categories = new Set(
+    cartIds
+      .map((id) => getProduct(id)?.category ?? getBundle(id)?.category)
+      .filter((category): category is string => Boolean(category && category !== "Bundles")),
+  );
+  if (categories.size === 0) return [];
+  return products
+    .filter((item) => item.inStock && categories.has(item.category) && !cartIds.includes(item.id))
+    .slice(0, limit)
+    .map((item) => ({ id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock }));
 }
 
 export function gapCloserProducts(excludeIds: string[], gap: number, limit = 4): CartItemView[] {

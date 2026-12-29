@@ -42,12 +42,14 @@ export const heroCopy: Record<string, HeroCopy> = {
 };
 
 export const homepageHeroIds = [
-  "faux-fur-collapsible-storage-ottoman-cube",
   "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
   "7-x-4-pressed-pattern-blue-ginger-glass-vase",
-  "daisy-led-string-lights",
+  "7-x-4-pressed-pattern-pink-ginger-glass-vase",
   "foldable-bamboo-storage-box-with-handles-and-lid",
-  "three-tier-9-pair-shoe-organizing-rack",
-  "rolling-laundry-hamper-with-wheels",
-  "freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves",
+  "small-round-storage-basket",
+  "magic-static-duster",
+  "telescopic-colorful-duster",
+  "7-x-4-pressed-pattern-purple-ginger-glass-vase",
 ];
+
+export const homepageHeroButtonId = "magic-static-duster";

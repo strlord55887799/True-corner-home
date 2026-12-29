@@ -15,7 +15,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
   const [pending, setPending] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [email, setEmail] = useState("");
-  const [quote, setQuote] = useState<{ subtotal: number; discount: number; shipping: number; total: number; discountCode: string | null } | null>(null);
+  const [quote, setQuote] = useState<{ subtotal: number; discount: number; shipping: number; total: number; discountCode: string | null; message?: string } | null>(null);
   const [quoteError, setQuoteError] = useState("");
   const [marketingOptIn, setMarketingOptIn] = useState(false);
 
@@ -164,6 +164,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
                 shipping: number;
                 total: number;
                 discountCode: string | null;
+                message?: string;
               };
               if (!response.ok) {
                 setQuote(null);
@@ -177,6 +178,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
           </button>
         </div>
         {quoteError ? <p className="mt-2 text-sm text-clay">{quoteError}</p> : null}
+        {quote?.message ? <p className="mt-2 text-sm text-clay">{quote.message}</p> : null}
       </div>
 
       <div className="grid gap-3 rounded-2xl border border-line bg-paper p-4">

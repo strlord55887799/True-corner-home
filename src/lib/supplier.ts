@@ -50,3 +50,25 @@ export async function getSupplier(id: string): Promise<SupplierRecord | undefine
   const found = await getSuppliers([id]);
   return found.get(id);
 }
+
+export async function getSupplierCosts(ids: string[]): Promise<Map<string, number> | null> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (unique.length === 0) return new Map();
+  try {
+    const rows = await sql<SupplierRow>(
+      "select product_id, data from supplier_items where product_id = any($1::text[])",
+      [unique],
+    );
+    const costs = new Map<string, number>();
+    for (const row of rows) {
+      const record = asRecord(row.data);
+      const unitCost = Number(record?.unitCost);
+      if (!record || !Number.isFinite(unitCost)) continue;
+      const storeUnits = record.storeUnits == null ? undefined : Number(record.storeUnits);
+      costs.set(row.product_id, unitCost * (storeUnits == null || !Number.isFinite(storeUnits) ? 1 : storeUnits));
+    }
+    return costs;
+  } catch {
+    return null;
+  }
+}

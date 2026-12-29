@@ -26,7 +26,7 @@
     {
       "id": "tape-measure",
       "name": "25 ft Tape Measure",
-      "price": 9.99,
+      "price": 6.07,
       "description": "A 25-foot tape for layout, furniture placement, and the small measuring jobs that come up every week in a house.",
       "category": "Tools",
       "image": "/products/tape-measure.jpg",
@@ -38,12 +38,13 @@
         "Lock and belt clip",
         "Handy for rooms, shelves, and trim"
       ],
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "screwdriver-set",
       "name": "20-Piece Screwdriver Set",
-      "price": 10.49,
+      "price": 8.95,
       "description": "A 20-piece set of common Phillips and flat drivers for cabinet hardware, outlet covers, furniture, and everyday home fixes.",
       "category": "Tools",
       "image": "/products/screwdriver-set.jpg",
@@ -55,12 +56,13 @@
         "Phillips and flat heads",
         "Packed for a kitchen drawer or tool tote"
       ],
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "felt-furniture-pads",
       "name": "35-Piece Felt Furniture Pads (2 Packs)",
-      "price": 8.49,
+      "price": 7.97,
       "description": "Two packs of felt pads to put under chairs, tables, and stools so wood and laminate floors stay quieter and less scratched.",
       "category": "Floor & Wall Care",
       "image": "/products/felt-pads.jpg",
@@ -72,12 +74,13 @@
         "Self-adhesive felt",
         "For chair and table legs"
       ],
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "mop-broom-organizer",
       "name": "3-Rack Mop and Broom Wall Organizer",
-      "price": 15.99,
+      "price": 9.47,
       "description": "A three-slot wall rack that gets mops and brooms off the floor and into one tidy corner of the mudroom, pantry, or garage.",
       "category": "Storage & Organization",
       "image": "/products/mop-organizer.jpg",
@@ -89,12 +92,13 @@
         "Wall-mounted",
         "Keeps the floor clear"
       ],
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "ever-spring-20-oz-glass-foaming-dish-soap-dispenser",
       "name": "Ever Spring 20 Oz Glass Foaming Dish Soap Dispenser",
-      "price": 11.99,
+      "price": 8.97,
       "description": "This 20 oz Ever Spring glass dispenser uses a white foaming pump to dispense concentrated dish soap. Built-in measurement markings and fill lines make mixing and refilling simple, and the non-slip silicone base keeps it steady by the sink.",
       "category": "Kitchen & Dining",
       "image": "/products/ever-spring-20-oz-glass-foaming-dish-soap-dispenser.jpg",
@@ -106,7 +110,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "Ever Spring"
+      "brand": "Ever Spring",
+      "noDiscount": true
     },
     {
       "id": "magic-static-duster",
@@ -128,7 +133,7 @@
     {
       "id": "ever-spring-10-oz-glass-liquid-hand-soap-dispenser",
       "name": "Ever Spring 10 Oz Glass Liquid Hand Soap Dispenser",
-      "price": 9.99,
+      "price": 9.75,
       "description": "This reusable 10 oz Ever Spring glass dispenser has a gray pump for liquid hand soap. It includes a built-in fill line and a non-slip silicone base that keeps it steady.",
       "category": "Kitchen & Dining",
       "image": "/products/ever-spring-10-oz-glass-liquid-hand-soap-dispenser.jpg",
@@ -140,7 +145,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "Ever Spring"
+      "brand": "Ever Spring",
+      "noDiscount": true
     },
     {
       "id": "telescopic-colorful-duster",
@@ -213,7 +219,7 @@
     {
       "id": "super-absorbent-twist-floor-mop",
       "name": "Super Absorbent Twist Floor Mop",
-      "price": 17.49,
+      "price": 10.07,
       "description": "This twist floor mop is approximately 47 inches long and has an absorbent head with a scrubber end for deeper cleaning. Push down the plastic squeeze handle to wring it out without touching the wet mop head. It comes in assorted bright colors.",
       "category": "Cleaning",
       "image": "/products/super-absorbent-twist-floor-mop.jpg",
@@ -225,7 +231,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "air-freshener-7-8oz-solid-adjustable-wizard-freshly-picked-lavender",
@@ -400,7 +407,7 @@
     {
       "id": "broom-dustpan-with-handle-set",
       "name": "Broom & Dustpan With Handle Set",
-      "price": 8.49,
+      "price": 7.97,
       "description": "This plastic cleaning set includes a 36-inch angled broom with an 8.5-inch-wide bristle head and a 10 x 9 x 2.75-inch dustpan with a 30-inch handle. The pieces snap together for compact storage, and the set comes in assorted colors.",
       "category": "Cleaning",
       "image": "/products/broom-dustpan-with-handle-set.jpg",
@@ -412,7 +419,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "soap-pads-10ct-steel-wool-heavy-duty-xtra-boxed",
@@ -434,7 +442,7 @@
     {
       "id": "microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card",
       "name": "Microfiber Cleaning Cloths 5pk 15x11in Multipurpose Washable Reusable Jhook/ Wrap Card",
-      "price": 5.99,
+      "price": 4.7,
       "description": "This pack contains five multipurpose microfiber cleaning cloths, each measuring 15 x 11 inches. The cloths can be washed and reused.",
       "category": "Cleaning",
       "image": "/products/microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card.jpg",
@@ -446,7 +454,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "toilet-cleaning-gel-kit-1-34oz-ocean-fresh-1-dispenser-12gel-stamps-powerhouse",
@@ -536,7 +545,7 @@
     {
       "id": "13-gallon-tall-kitchen-drawstring-trash-bags-14-packs-nicole-home-collection",
       "name": "13 Gallon Tall Kitchen Drawstring Trash Bags 14-Packs - Nicole Home Collection",
-      "price": 5.99,
+      "price": 3.67,
       "description": "This pack contains 14 Nicole Home Collection 13-gallon tall kitchen trash bags. The bags have drawstrings for closing them.",
       "category": "Kitchen & Dining",
       "image": "/products/13-gallon-tall-kitchen-drawstring-trash-bags-14-packs-nicole-home-collection.jpg",
@@ -548,7 +557,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "Nicole Home Collection"
+      "brand": "Nicole Home Collection",
+      "noDiscount": true
     },
     {
       "id": "3-pack-multi-color-all-purpose-scrub-sponges-set",
@@ -604,7 +614,7 @@
     {
       "id": "rolling-laundry-hamper-with-wheels",
       "name": "Slim 83L Rolling Laundry Hamper",
-      "price": 27.49,
+      "price": 15.87,
       "description": "This tall, narrow laundry hamper holds clothing and linens in an open-top, 83-liter fabric bag. It fits into tight spaces, and its wheels make it easy to move between rooms.",
       "category": "Storage & Organization",
       "image": "/products/rolling-laundry-hamper-with-wheels.jpg",
@@ -616,7 +626,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "telescopic-window-squeegee-and-sponge-with-long-handle",
@@ -672,7 +683,7 @@
     {
       "id": "9-85-x-9-three-tier-bamboo-corner-dish-rack",
       "name": "9.85\" X 9\" Three-tier Bamboo Corner Dish Rack",
-      "price": 23.99,
+      "price": 13.97,
       "description": "This three-tier natural bamboo corner dish rack measures 9.85 x 9 inches when assembled. It stores plates, bowls, cups, and utensils in a corner to save space. Assembly is required.",
       "category": "Kitchen & Dining",
       "image": "/products/9-85-x-9-three-tier-bamboo-corner-dish-rack.jpg",
@@ -684,12 +695,13 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves",
       "name": "Freestanding Coat Rack with Shoe Shelves",
-      "price": 23.99,
+      "price": 13.97,
       "description": "This freestanding entryway organizer combines a rack for hanging coats with lower shelves for storing shoes. Its compact design gives both coats and shoes a place in the entryway.",
       "category": "Storage & Organization",
       "image": "/products/freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves.jpg",
@@ -701,7 +713,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "long-handle-smooth-soft-bristle-sweeper-broom-with-protective-edge",
@@ -740,7 +753,7 @@
     {
       "id": "three-tier-9-pair-shoe-organizing-rack",
       "name": "3-Tier Shoe Rack for 9 Pairs",
-      "price": 15.99,
+      "price": 10.17,
       "description": "This three-tier shoe rack holds up to nine pairs of shoes and is made with steel rods, plastic connectors, and non-woven fabric shelves. It assembles without tools.",
       "category": "Storage & Organization",
       "image": "/products/three-tier-9-pair-shoe-organizing-rack.jpg",
@@ -752,7 +765,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
@@ -786,14 +800,15 @@
     {
       "id": "wooden-handle-hammer",
       "name": "Wooden Handle Hammer",
-      "price": 5.99,
+      "price": 4.95,
       "description": "A must-have for every tool box, this wood handle hammer is slightly curved for a secure grip and has a sturdy metal head.",
       "category": "Hardware & Tools",
       "image": "/products/wooden-handle-hammer.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "torpedo-level-with-3-cells",
@@ -930,14 +945,15 @@
     {
       "id": "100-piece-12-cable-ties",
       "name": "100 Piece 12\" Cable Ties",
-      "price": 5.49,
+      "price": 4.47,
       "description": "Each tie measures 12 inches in length, providing ample size for bundling and securing cables, wires, and other items.",
       "category": "Hardware & Tools",
       "image": "/products/100-piece-12-cable-ties.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "lightweight-grip-lift-pick-up-tool",
@@ -1026,14 +1042,15 @@
     {
       "id": "tape-measure-2",
       "name": "Tape Measure",
-      "price": 5.99,
+      "price": 4.21,
       "description": "This highly visible tape measure features a yellow and black shell, self-retractable blade, nylon strap, both metric/standard measurements and reaches 16' (5 meters).",
       "category": "Hardware & Tools",
       "image": "/products/tape-measure-2.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "medium-diamond-braid-multi-purpose-rope",
@@ -5490,14 +5507,15 @@
     {
       "id": "1-pack-40w-replacement-benchmark-ii-led-a19-e26-light-bulb-in-cool-white-color",
       "name": "1 Pack 40w Replacement Benchmark Ii Led A19 E26 Light Bulb In Cool White Color",
-      "price": 4.99,
+      "price": 4.97,
       "description": "This LED bulb combines energy efficiency with outstanding brightness, making it an ideal replacement for traditional incandescent bulbs.",
       "category": "Lighting",
       "image": "/products/1-pack-40w-replacement-benchmark-ii-led-a19-e26-light-bulb-in-cool-white-color.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "1-pack-22w-equivalent-chandelier-b11-e12-led-light-bulb-in-2700k-warm-white-color",
@@ -5574,14 +5592,15 @@
     {
       "id": "compact-touch-light",
       "name": "Compact Touch Light",
-      "price": 5.49,
+      "price": 4.95,
       "description": "Great for power outages, camping, closets, sheds, stairs and rvs, this compact touch light installs in seconds.",
       "category": "Lighting",
       "image": "/products/compact-touch-light.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "wall-mounted-retro-style-faucet-lamp",
@@ -18709,14 +18728,15 @@
     {
       "id": "10-pack-12-x-12-microfiber-non-abrasive-super-absorbent-cleaning-cloths-pack",
       "name": "10 Pack 12 X 12\" Microfiber Non-abrasive Super Absorbent Cleaning Cloths Pack",
-      "price": 9.99,
+      "price": 6.07,
       "description": "Introducing this 10-pack of 12 x 12\" microfiber non-abrasive super absorbent cleaning cloths – the ultimate cleaning solution for every household.",
       "category": "Cleaning",
       "image": "/products/10-pack-12-x-12-microfiber-non-abrasive-super-absorbent-cleaning-cloths-pack.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "large-silicone-ice-cube-mold",
@@ -20403,12 +20423,13 @@
       ],
       "inStock": true,
       "featured": true,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 48.99
     },
     {
       "id": "closet-reset",
       "name": "Closet Reset",
-      "price": 45.99,
+      "price": 37.99,
       "description": "Storage for clothes, shoes, and small accessories.",
       "category": "Bundles",
       "image": "/products/foldable-bamboo-storage-box-with-handles-and-lid.jpg",
@@ -20420,12 +20441,13 @@
       ],
       "inStock": true,
       "featured": true,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 37.99
     },
     {
       "id": "entryway-reset",
       "name": "Entryway Reset",
-      "price": 47.99,
+      "price": 36.49,
       "description": "A place for coats, shoes, and everyday accessories.",
       "category": "Bundles",
       "image": "/products/bundle-entryway-reset.jpg",
@@ -20437,12 +20459,13 @@
       ],
       "inStock": true,
       "featured": true,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 36.49
     },
     {
       "id": "laundry-and-closet",
       "name": "Laundry & Closet",
-      "price": 53.49,
+      "price": 46.49,
       "description": "A rolling hamper, a foldable storage box, and three mesh laundry bags.",
       "category": "Bundles",
       "image": "/products/rolling-laundry-hamper-with-wheels.jpg",
@@ -20453,12 +20476,13 @@
       ],
       "inStock": true,
       "featured": true,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 46.49
     },
     {
       "id": "floor-care",
       "name": "Floor Care",
-      "price": 46.49,
+      "price": 32.49,
       "description": "A mop, a broom and dustpan, cleaning cloths, and a wall organizer.",
       "category": "Bundles",
       "image": "/products/bundle-floor-care.jpg",
@@ -20470,7 +20494,8 @@
       ],
       "inStock": true,
       "featured": false,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 32.49
     },
     {
       "id": "holiday-storage",
@@ -20486,7 +20511,8 @@
       "inStock": true,
       "featured": true,
       "placeholder": false,
-      "listedThrough": "2027-01-31"
+      "listedThrough": "2027-01-31",
+      "fixedPrice": 47.49
     },
     {
       "id": "bedroom-storage",
@@ -20507,7 +20533,7 @@
     {
       "id": "kitchen-sink",
       "name": "Kitchen Sink",
-      "price": 38.49,
+      "price": 31.49,
       "description": "A bamboo corner dish rack with matching glass dish soap and hand soap dispensers.",
       "category": "Bundles",
       "image": "/products/bundle-kitchen-sink.jpg",
@@ -20519,12 +20545,12 @@
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "fixedPrice": 38.49
+      "fixedPrice": 31.49
     },
     {
       "id": "housewarming-fix-it",
       "name": "Housewarming Fix-It",
-      "price": 36.99,
+      "price": 33.99,
       "description": "A tape measure, screwdriver set, picture hanging kits, and felt pads for a new home.",
       "category": "Bundles",
       "image": "/products/bundle-housewarming-fix-it.jpg",
@@ -20536,7 +20562,8 @@
       ],
       "inStock": true,
       "featured": false,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 33.99
     },
     {
       "id": "detail-dusting",
@@ -20553,7 +20580,8 @@
       ],
       "inStock": true,
       "featured": false,
-      "placeholder": false
+      "placeholder": false,
+      "fixedPrice": 18.99
     }
   ]
 }

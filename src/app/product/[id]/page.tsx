@@ -5,12 +5,15 @@ import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductCard } from "@/components/ProductCard";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleSavings, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
+import { bundleSavingsText, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
 import { categoryPath } from "@/lib/category-seo";
 import { heroCopy } from "@/lib/hero-copy";
 import { productSeo } from "@/lib/product-seo";
 import { absoluteUrl, metaDescription, pageMetadata, siteUrl } from "@/lib/site";
 import { HolidayNote } from "@/components/HolidayNote";
+import { codeAppliesToProduct } from "@/lib/code-eligibility";
+import { trimFillerDescription, usefulDetails } from "@/lib/product-copy";
+import { jan10Active } from "@/lib/discounts";
 
 export const revalidate = 3600;
 
@@ -43,6 +46,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const related = relatedProducts(product);
   const productBundles = bundlesForProduct(product.id);
   const hero = heroCopy[product.id];
+  const description = trimFillerDescription(product.description);
+  const details = usefulDetails(product.details);
+  const codeApplies = await codeAppliesToProduct(product.id);
+  const codeName = jan10Active() ? "JAN10" : "WELCOME10";
   const categoryHref = categoryPath(product.category, product.subcategory);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -122,12 +129,19 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           ) : null}
           <h1 className="mt-2 font-serif text-4xl text-forest">{hero?.headline ?? product.name}</h1>
           <p className="mt-3 text-2xl">{money(product.price)}</p>
+          {codeApplies ? (
+            <p className="mt-1 text-sm text-muted">
+              {codeName === "JAN10"
+                ? "Use code JAN10. Valid through January 31, 2027. Excludes bundles and sale-priced items."
+                : "Use code WELCOME10. First orders only. Excludes bundles and sale-priced items."}
+            </p>
+          ) : null}
           {hero ? <p className="mt-4 text-muted">{hero.summary}</p> : null}
-          {hero && hero.summary !== product.description ? <p className="mt-3 text-muted">{product.description}</p> : null}
-          {!hero ? <p className="mt-4 text-muted">{product.description}</p> : null}
-          {product.details?.length ? (
+          {hero && hero.summary !== description ? <p className="mt-3 text-muted">{description}</p> : null}
+          {!hero ? <p className="mt-4 text-muted">{description}</p> : null}
+          {details.length ? (
             <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
-              {product.details.map((detail) => (
+              {details.map((detail) => (
                 <li key={detail}>{detail}</li>
               ))}
             </ul>
@@ -156,7 +170,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 <p className="font-serif text-2xl text-forest">{bundle.name}</p>
                 <p className="mt-2 text-sm text-muted">{bundle.description}</p>
                 <p className="mt-3 text-sm">
-                  Save {money(bundleSavings(bundle))} compared with buying separately. Free shipping included.
+                  {bundleSavingsText(bundle)}
                 </p>
               </Link>
             ))}

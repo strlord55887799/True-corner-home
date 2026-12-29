@@ -1,22 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bundleSavings, money, type Bundle, type Product } from "@/lib/catalog";
+import { bundleSavingsText, getProduct, money, type Bundle, type Product } from "@/lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
+import { BundleCollage } from "./BundleCollage";
 
 export function ProductCard({ item, priority = false }: { item: Product | Bundle; priority?: boolean }) {
   const href = "productIds" in item ? `/bundle/${item.id}` : `/product/${item.id}`;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
       <Link href={href} className="relative block aspect-square bg-cream">
-        <Image
-          src={item.image}
-          alt={item.name}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 50vw, 33vw"
-          priority={priority}
-          loading={priority ? "eager" : "lazy"}
-        />
+        {"productIds" in item ? (
+          <BundleCollage
+            images={item.productIds.map((id) => getProduct(id)?.image).filter((image): image is string => Boolean(image))}
+            alt={item.name}
+          />
+        ) : (
+          <Image
+            src={item.image}
+            alt={item.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 50vw, 33vw"
+            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+          />
+        )}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-2 sm:gap-3 sm:p-4">
         <div className="flex items-start justify-between gap-2 sm:gap-3">
@@ -33,7 +41,7 @@ export function ProductCard({ item, priority = false }: { item: Product | Bundle
         </div>
         {"productIds" in item ? (
           <p className="text-sm text-muted">
-            Save {money(bundleSavings(item))} compared with buying separately. Free shipping included.
+            {bundleSavingsText(item)}
           </p>
         ) : null}
         {item.placeholder ? (

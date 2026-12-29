@@ -1,4 +1,4 @@
-import { cartItemView, gapCloserProducts, store } from "@/lib/catalog";
+import { cartCategoryUpsells, cartItemView, gapCloserProducts, store } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   return Response.json({
     items,
     suggestions: gap > 0 ? gapCloserProducts(ids, gap, 4) : [],
+    upsells: cartCategoryUpsells(ids, 3),
     freeShippingOver: store.freeShippingOver,
     shippingFlatRate: store.shippingFlatRate,
   });

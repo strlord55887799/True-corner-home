@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { BundleCollage } from "@/components/BundleCollage";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleSavings, bundles, getBundle, getProduct, money } from "@/lib/catalog";
+import { bundleSavingsText, bundles, getBundle, getProduct, money } from "@/lib/catalog";
 import { SITE_NAME, absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -29,7 +29,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   const bundle = getBundle(id);
   if (!bundle) notFound();
   const included = bundle.productIds.map((productId) => getProduct(productId)).filter(Boolean);
-  const savings = bundleSavings(bundle);
+  const savingsLine = bundleSavingsText(bundle);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -71,14 +71,17 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
       <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-paper">
-        <Image src={bundle.image} alt={bundle.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" priority />
+        <BundleCollage
+          images={included.map((product) => product?.image).filter((image): image is string => Boolean(image))}
+          alt={bundle.name}
+        />
       </div>
       <div>
         <p className="text-sm uppercase tracking-wide text-muted">Bundle</p>
         <h1 className="mt-2 font-serif text-4xl text-forest">{bundle.name}</h1>
         <p className="mt-3 text-2xl">{money(bundle.price)}</p>
         <p className="mt-1 text-sm text-muted">
-          Save {money(savings)} compared with buying separately. Free shipping included.
+          {savingsLine}
         </p>
         <p className="mt-4 text-muted">{bundle.description}</p>
         <div className="mt-5">
