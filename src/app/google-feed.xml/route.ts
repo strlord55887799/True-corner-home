@@ -1,6 +1,6 @@
 import { bundles, products, store } from "@/lib/catalog";
 import { feedId } from "@/lib/feed-ids";
-import { SITE_NAME, SITE_URL, absoluteUrl, googleCategory, xmlEscape } from "@/lib/site";
+import { SITE_NAME, absoluteUrl, googleCategory, siteUrl, xmlEscape } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export function GET() {
   ];
   const items = catalogItems
     .map((product) => {
-      const link = `${SITE_URL}${product.path}`;
+      const link = `${siteUrl()}${product.path}`;
       return `    <item>
       <g:id>${xmlEscape(feedId(product.id))}</g:id>
       <title>${xmlEscape(product.name)}</title>
@@ -36,7 +36,7 @@ export function GET() {
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
     <title>${xmlEscape(SITE_NAME)}</title>
-    <link>${SITE_URL}</link>
+    <link>${siteUrl()}</link>
     <description>Product feed for ${xmlEscape(SITE_NAME)}</description>
 ${items}
   </channel>

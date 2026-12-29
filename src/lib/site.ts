@@ -1,10 +1,15 @@
-export const SITE_URL = "https://true-corner-home.apps.grok.bot";
+const FALLBACK_SITE_URL = "https://true-corner-home.apps.grok.bot";
 export const SITE_NAME = "True Corner Home";
 export const CONTACT_EMAIL = "danmitchell085@gmail.com";
 
+export function siteUrl(): string {
+  const value = process.env.SITE_URL?.trim().replace(/\/$/, "") ?? "";
+  return value || FALLBACK_SITE_URL;
+}
+
 export function absoluteUrl(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 export function pageMetadata(options: {

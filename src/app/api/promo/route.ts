@@ -1,7 +1,7 @@
 import { getOwner } from "@/lib/owner";
 import { sendShopEmail } from "@/lib/mail";
 import { allowRequest } from "@/lib/rate-limit";
-import { SITE_URL } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import { listActiveSubscribers } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const subscribers = await listActiveSubscribers();
     let sent = 0;
     for (const subscriber of subscribers) {
-      const unsubscribeUrl = `${SITE_URL}/unsubscribe?token=${encodeURIComponent(subscriber.unsubscribe_token)}`;
+      const unsubscribeUrl = `${siteUrl()}/unsubscribe?token=${encodeURIComponent(subscriber.unsubscribe_token)}`;
       await sendShopEmail({
         to: subscriber.email,
         subject,

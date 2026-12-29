@@ -1,4 +1,6 @@
-const DEFAULT_FROM = "onboarding@resend.dev";
+function mailFrom(): string {
+  return process.env.RESEND_FROM?.trim() || "onboarding@resend.dev";
+}
 
 export async function sendShopEmail(options: {
   to: string;
@@ -18,7 +20,7 @@ export async function sendShopEmail(options: {
       "idempotency-key": options.idempotencyKey,
     },
     body: JSON.stringify({
-      from: DEFAULT_FROM,
+      from: mailFrom(),
       to: [options.to],
       subject: options.subject,
       text: options.text,

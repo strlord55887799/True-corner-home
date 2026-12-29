@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { listOrders } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 import { sql } from "@/lib/db";
-import { getOwner } from "@/lib/owner";
+import { getOwner, grokIdentityEnabled } from "@/lib/owner";
+import { OwnerLoginForm } from "@/components/OwnerLoginForm";
 import { getSupplier } from "@/lib/supplier";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,12 @@ export default async function OrdersPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-serif text-4xl text-forest">Orders</h1>
-        <p className="mt-4 text-muted">This page is for the shop owner. Sign in with Grok Bot to view orders.</p>
+        <p className="mt-4 text-muted">
+          {grokIdentityEnabled()
+            ? "This page is for the shop owner. Sign in with Grok Bot to view orders."
+            : "This page is for the shop owner."}
+        </p>
+        {grokIdentityEnabled() ? null : <OwnerLoginForm />}
       </div>
     );
   }
@@ -51,8 +57,7 @@ export default async function OrdersPage() {
         </Link>
       </p>
       <p className="mt-2 text-sm text-muted">
-        Signed in as {owner.kind === "person" ? owner.name || owner.email || "owner" : owner.name}.
-        {owner.simulated ? " Local preview uses a simulated viewer." : ""}
+        Signed in as {owner.name}.
       </p>
       {orders.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-line bg-paper p-5">No orders yet.</p>

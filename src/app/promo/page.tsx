@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { PromoForm } from "@/components/PromoForm";
-import { getOwner } from "@/lib/owner";
+import { OwnerLoginForm } from "@/components/OwnerLoginForm";
+import { getOwner, grokIdentityEnabled } from "@/lib/owner";
 import { listActiveSubscribers } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export default async function PromoPage() {
       <div className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-serif text-4xl text-forest">Promo email</h1>
         <p className="mt-4 text-muted">This page is for the shop owner.</p>
+        {grokIdentityEnabled() ? null : <OwnerLoginForm />}
       </div>
     );
   }

@@ -7,7 +7,7 @@ import { EmailSignup } from "@/components/EmailSignup";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SignupPopup } from "@/components/SignupPopup";
-import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
+import { SITE_NAME, pageMetadata, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -29,7 +29,7 @@ const home = pageMetadata({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(siteUrl()),
   title: {
     default: SITE_NAME,
     template: `%s · ${SITE_NAME}`,

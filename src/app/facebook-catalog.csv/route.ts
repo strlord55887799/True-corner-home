@@ -1,6 +1,6 @@
 import { bundles, products } from "@/lib/catalog";
 import { feedId } from "@/lib/feed-ids";
-import { SITE_NAME, SITE_URL, absoluteUrl, csvEscape } from "@/lib/site";
+import { SITE_NAME, absoluteUrl, csvEscape, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export function GET() {
       product.inStock ? "in stock" : "out of stock",
       "new",
       `${product.price.toFixed(2)} USD`,
-      `${SITE_URL}${product.path}`,
+      `${siteUrl()}${product.path}`,
       absoluteUrl(product.image),
       SITE_NAME,
     ]

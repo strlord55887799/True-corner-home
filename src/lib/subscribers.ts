@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { sql } from "./db";
 import { sendShopEmail } from "./mail";
-import { SITE_URL } from "./site";
+import { siteUrl } from "./site";
 
 export type Subscriber = {
   id: string;
@@ -30,7 +30,7 @@ export function welcomeEmailText(unsubscribeUrl: string): string {
     "Take 10% off your first order with code WELCOME10. Valid once per new customer; cannot be combined with bundle prices or other offers.",
     "",
     "Explore True Corner Home",
-    `${SITE_URL}/shop`,
+    `${siteUrl()}/shop`,
     "",
     "Thanks for joining us,",
     "True Corner Home",
@@ -63,7 +63,7 @@ export async function subscribeEmail(emailInput: string): Promise<void> {
 
   if (!subscriber || subscriber.welcome_email_sent_at) return;
 
-  const unsubscribeUrl = `${SITE_URL}/unsubscribe?token=${encodeURIComponent(subscriber.unsubscribe_token)}`;
+  const unsubscribeUrl = `${siteUrl()}/unsubscribe?token=${encodeURIComponent(subscriber.unsubscribe_token)}`;
   try {
     await sendShopEmail({
       to: email,
