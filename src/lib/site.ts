@@ -17,27 +17,32 @@ export function pageMetadata(options: {
   description: string;
   path: string;
   image?: string;
+  imageAlt?: string;
+  ogTitle?: string;
+  ogDescription?: string;
   absoluteTitle?: boolean;
   type?: "website" | "article";
 }) {
   const image = absoluteUrl(options.image || "/og.jpg");
   const url = absoluteUrl(options.path);
+  const ogTitle = options.ogTitle || options.title;
+  const ogDescription = options.ogDescription || options.description;
   return {
     title: options.absoluteTitle ? { absolute: options.title } : options.title,
     description: options.description,
     alternates: { canonical: url },
     openGraph: {
-      title: options.title,
-      description: options.description,
+      title: ogTitle,
+      description: ogDescription,
       url,
       siteName: SITE_NAME,
       type: options.type ?? "website",
-      images: [{ url: image, alt: options.title }],
+      images: [{ url: image, alt: options.imageAlt || ogTitle }],
     },
     twitter: {
       card: "summary_large_image" as const,
-      title: options.title,
-      description: options.description,
+      title: ogTitle,
+      description: ogDescription,
       images: [image],
     },
   };

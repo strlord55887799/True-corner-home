@@ -15,7 +15,7 @@ Each product has:
 - `image`
 - `inStock`
 
-Set `inStock` to `false` to mark an item unavailable. Supplier item numbers, product URLs, case packs, and unit costs live in `data/supplier.json` and are not shown on the public shop.
+Set `inStock` to `false` to mark an item unavailable. Supplier details are kept in the private database and are not shown on the public shop.
 
 Bundles, if any, are in the same file under `bundles`. Shipping rates are in `store.shippingFlatRate` and `store.freeShippingOver`.
 

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { store } from "@/lib/catalog";
 
 import { pageMetadata } from "@/lib/site";
 
@@ -16,10 +15,15 @@ export default function AboutPage() {
       <div className="grid gap-8 md:grid-cols-2 md:items-center">
         <div>
           <p className="text-sm uppercase tracking-[0.16em] text-clay">About</p>
-          <h1 className="mt-2 font-serif text-4xl text-forest">About True Corner Home</h1>
+          <h1 className="mt-2 font-serif text-4xl text-forest">Practical home goods from Cedar Lake, Indiana</h1>
           <p className="mt-4 text-lg text-muted">
-            {store.name} sells affordable home goods for everyday rooms, including kitchen and dining, bath, storage,
-            cleaning, hardware, lighting, outdoor, and seasonal items.
+            True Corner Home is an online home-goods store based in Cedar Lake, Indiana. We sell affordable products for
+            the kitchen, bath, storage, cleaning, and everyday home projects. Orders ship through our fulfillment partner
+            and are typically delivered in 3–7 business days. Payment is completed through Stripe&apos;s secure checkout.
+          </p>
+          <p className="mt-4 text-muted">
+            If something arrives damaged or incorrect, contact us within 7 days with your order number and a photo.
+            We&apos;ll replace the item or refund it.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">

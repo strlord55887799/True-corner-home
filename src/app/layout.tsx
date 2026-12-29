@@ -9,6 +9,7 @@ import { Header } from "@/components/Header";
 import { SignupPopup } from "@/components/SignupPopup";
 import { money, store } from "@/lib/catalog";
 import { SITE_NAME, pageMetadata, siteUrl } from "@/lib/site";
+import { socialSameAs } from "@/lib/social";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -20,8 +21,6 @@ const sourceSans = Source_Sans_3({
   variable: "--font-source",
   subsets: ["latin"],
 });
-
-export const dynamic = "force-dynamic";
 
 const home = pageMetadata({
   title: "Affordable Home Goods & Decor | True Corner Home",
@@ -60,6 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   name: SITE_NAME,
                   url: siteUrl(),
                   logo: `${siteUrl()}/og.jpg`,
+                  sameAs: socialSameAs(),
                 },
                 {
                   "@type": "WebSite",

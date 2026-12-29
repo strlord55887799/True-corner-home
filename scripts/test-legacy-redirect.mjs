@@ -78,6 +78,30 @@ assert.equal(legacyRedirectLocation(input({ pathname: "/shop" })), null);
 assert.equal(
   legacyRedirectLocation(
     input({
+      hostname: "truecornerhome.com",
+      headers: { host: "truecornerhome.com" },
+      pathname: "/shop/tools",
+      search: "?page=2",
+    }),
+  ),
+  "/shop/hardware-tools?page=2",
+);
+
+assert.equal(
+  legacyRedirectLocation(
+    input({
+      hostname: "localhost",
+      headers: { host: "localhost" },
+      pathname: "/shop",
+      search: "?category=Tools",
+    }),
+  ),
+  "/shop/hardware-tools",
+);
+
+assert.equal(
+  legacyRedirectLocation(
+    input({
       hostname: "example.com",
       headers: { host: "example.com" },
       pathname: "/shop",

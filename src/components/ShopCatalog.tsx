@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { categoryPages, categoryPath, type CategoryPage } from "@/lib/category-seo";
 import { bundles, categories, searchCatalog } from "@/lib/catalog";
-
-const PAGE_SIZE = 24;
+import { SHOP_PAGE_SIZE, shopPageCount } from "@/lib/pagination";
 
 export function ShopCatalog({
   page,
@@ -25,9 +24,9 @@ export function ShopCatalog({
     ...(category === "All" || category === "Bundles" || category === "" ? results.bundles : []),
     ...(category === "Bundles" ? [] : results.products),
   ];
-  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const pages = shopPageCount(items.length);
   const current = Math.min(pageNumber, pages);
-  const visible = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const visible = items.slice((current - 1) * SHOP_PAGE_SIZE, current * SHOP_PAGE_SIZE);
   const options = ["All", ...categories(), ...(bundles.length > 0 ? ["Bundles"] : [])];
 
   function href(next: { category?: string; subcategory?: string; page?: number }) {
@@ -46,15 +45,7 @@ export function ShopCatalog({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-serif text-4xl text-forest">{page.h1}</h1>
-      {showCopy ? (
-        <div className="mt-4 max-w-3xl space-y-3 text-muted">
-          {page.copy.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-2 max-w-2xl text-muted">{page.description}</p>
-      )}
+      <p className="mt-2 max-w-2xl truncate text-muted">{page.description.split(". ")[0]}.</p>
       <form className="mt-6" action={page.path}>
         <label className="block text-sm font-medium" htmlFor="shop-search">
           Search
@@ -107,12 +98,19 @@ export function ShopCatalog({
       {visible.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-line bg-paper p-6 text-muted">No products match that search.</p>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((item) => (
-            <ProductCard key={item.id} item={item} />
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+          {visible.map((item, index) => (
+            <ProductCard key={item.id} item={item} priority={index < 3} />
           ))}
         </div>
       )}
+      {showCopy ? (
+        <div className="mt-8 max-w-3xl space-y-3 text-muted">
+          {page.copy.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      ) : null}
       {pages > 1 ? (
         <div className="mt-6 flex items-center justify-between text-sm">
           {current > 1 ? <Link href={href({ page: current - 1 })}>Previous</Link> : <span />}

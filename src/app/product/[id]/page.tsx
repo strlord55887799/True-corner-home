@@ -3,10 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductCard } from "@/components/ProductCard";
+import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { TrustBadges } from "@/components/TrustBadges";
-import { getProduct, money, products, relatedProducts } from "@/lib/catalog";
+import { bundleItemTotal, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
 import { categoryPath } from "@/lib/category-seo";
+import { productSeo } from "@/lib/product-seo";
 import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
+import { HolidayNote } from "@/components/HolidayNote";
+
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return products.map((product) => ({ id: product.id }));
@@ -16,11 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const product = getProduct(id);
   if (!product) return { title: "Product" };
+  const seo = productSeo(product.id);
   return pageMetadata({
-    title: product.name,
-    description: product.description,
+    title: seo?.title ?? product.name,
+    description: seo?.description ?? `${product.description} Free shipping on orders of $45+.`,
     path: `/product/${product.id}`,
     image: product.image,
+    ogTitle: product.name,
+    ogDescription: `${product.description} Free shipping on orders of $45+.`,
+    absoluteTitle: Boolean(seo),
     type: "website",
   });
 }
@@ -30,6 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const product = getProduct(id);
   if (!product) notFound();
   const related = relatedProducts(product);
+  const productBundles = bundlesForProduct(product.id);
   const categoryHref = categoryPath(product.category, product.subcategory);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -75,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 pb-24 md:pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
@@ -124,19 +134,42 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted">{product.inStock ? "In stock" : "Currently out of stock"}</p>
+          <p className="mt-2 text-sm text-muted">
+            Typically delivered in 3–7 business days. Free shipping on orders of $45+; otherwise $5.99. Unused items can
+            be returned within 30 days of delivery.
+          </p>
+          <HolidayNote />
           <TrustBadges />
         </div>
       </div>
+      {productBundles.length > 0 ? (
+        <section className="mt-12">
+          <h2 className="font-serif text-3xl text-forest">Save with a bundle</h2>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {productBundles.map((bundle) => (
+              <Link key={bundle.id} href={`/bundle/${bundle.id}`} className="rounded-2xl border border-line bg-paper p-4">
+                <p className="font-serif text-2xl text-forest">{bundle.name}</p>
+                <p className="mt-2 text-sm text-muted">{bundle.description}</p>
+                <p className="mt-3 text-sm">
+                  Bundle price {money(bundle.price)}. Items separately{" "}
+                  {money(bundleItemTotal(bundle.productIds))}.
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {related.length > 0 ? (
         <section className="mt-12">
-          <h2 className="font-serif text-3xl text-forest">Customers also bought</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="font-serif text-3xl text-forest">You may also like</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {related.map((item) => (
               <ProductCard key={item.id} item={item} />
             ))}
           </div>
         </section>
       ) : null}
+      <StickyAddToCart id={product.id} name={product.name} price={product.price} inStock={product.inStock} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { money } from "@/lib/catalog";
 import { sql } from "@/lib/db";
 import { getOwner, grokIdentityEnabled } from "@/lib/owner";
 import { OwnerLoginForm } from "@/components/OwnerLoginForm";
-import { getSupplier } from "@/lib/supplier";
+import { getSuppliers } from "@/lib/supplier";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Orders", robots: { index: false, follow: false } };
@@ -41,6 +41,10 @@ export default async function OrdersPage() {
   }
 
   const orders = await listOrders();
+  const supplierIds = orders.flatMap((order) =>
+    order.items.flatMap((item) => [item.id, ...(item.components ?? []).map((component) => component.id)]),
+  );
+  const suppliers = await getSuppliers(supplierIds);
   const messages = await sql<ContactMessage>(
     "select id, created_at, name, email, message from contact_messages order by created_at desc limit 100",
   );
@@ -83,7 +87,7 @@ export default async function OrdersPage() {
               </p>
               <ul className="mt-3 space-y-1 text-sm">
                 {order.items.map((item) => {
-                  const supplier = getSupplier(item.id);
+                  const supplier = suppliers.get(item.id);
                   return (
                     <li key={`${order.id}-${item.id}`}>
                       {item.name} × {item.quantity}
@@ -91,7 +95,7 @@ export default async function OrdersPage() {
                       {item.components?.length ? (
                         <ul className="mt-1 list-disc pl-5 text-muted">
                           {item.components.map((component) => {
-                            const part = getSupplier(component.id);
+                            const part = suppliers.get(component.id);
                             return (
                               <li key={`${order.id}-${item.id}-${component.id}`}>
                                 {component.name} × {component.quantity}

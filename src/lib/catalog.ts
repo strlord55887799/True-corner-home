@@ -1,4 +1,5 @@
-import catalog from "../../data/products.json";
+import catalog from "../../data/products.json" with { type: "json" };
+import { money as formatMoney, shippingFor as shippingAmount } from "./money";
 
 export type Product = {
   id: string;
@@ -54,7 +55,9 @@ export type Sellable = {
 };
 
 export const store = catalog.store as StoreSettings;
-export const products = catalog.products as Product[];
+export const products = (catalog.products as Product[]).map((product) =>
+  product.category === "Tools" ? { ...product, category: "Hardware & Tools" } : product,
+);
 
 export function bundleItemTotal(productIds: string[]): number {
   return Math.round(productIds.reduce((sum, id) => sum + (getProduct(id)?.price ?? 0), 0) * 100) / 100;
@@ -73,7 +76,7 @@ export const bundles = (catalog.bundles as Bundle[]).map((bundle) => ({
 }));
 
 export function money(amount: number): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+  return formatMoney(amount);
 }
 
 export function cents(amount: number): number {
@@ -129,15 +132,73 @@ export function searchCatalog(query: string, category: string, subcategory = "")
 }
 
 export function shippingFor(subtotal: number): number {
-  if (subtotal <= 0) return 0;
-  if (subtotal >= store.freeShippingOver) return 0;
-  return store.shippingFlatRate;
+  return shippingAmount(subtotal, store.freeShippingOver, store.shippingFlatRate);
+}
+
+function hashSeed(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededOrder<T>(items: T[], seed: string): T[] {
+  const copy = [...items];
+  let state = hashSeed(seed) || 1;
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const swap = state % (index + 1);
+    [copy[index], copy[swap]] = [copy[swap], copy[index]];
+  }
+  return copy;
 }
 
 export function relatedProducts(product: Product, limit = 4): Product[] {
-  const same = products.filter((item) => item.id !== product.id && item.inStock && item.category === product.category);
-  const others = products.filter((item) => item.id !== product.id && item.inStock && item.category !== product.category);
-  return [...same, ...others].slice(0, limit);
+  const pool = products.filter((item) => item.id !== product.id && item.inStock);
+  const sameSub = product.subcategory
+    ? pool.filter((item) => item.category === product.category && item.subcategory === product.subcategory)
+    : [];
+  const sameSubIds = new Set(sameSub.map((item) => item.id));
+  const sameCategory = pool.filter((item) => item.category === product.category && !sameSubIds.has(item.id));
+  const others = pool.filter((item) => item.category !== product.category);
+  return [
+    ...seededOrder(sameSub, `${product.id}:sub`),
+    ...seededOrder(sameCategory, `${product.id}:category`),
+    ...seededOrder(others, `${product.id}:mix`),
+  ].slice(0, limit);
+}
+
+export function bundlesForProduct(productId: string): Bundle[] {
+  return bundles.filter((bundle) => bundle.inStock && bundle.productIds.includes(productId));
+}
+
+export type CartItemView = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  inStock: boolean;
+};
+
+export function cartItemView(id: string): CartItemView | undefined {
+  const item = getSellable(id);
+  if (!item) return undefined;
+  return { id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock };
+}
+
+export function gapCloserProducts(excludeIds: string[], gap: number, limit = 4): CartItemView[] {
+  const available = products.filter((item) => item.inStock && !excludeIds.includes(item.id));
+  const underGap = available.filter((item) => item.price <= gap).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+  const overGap = available.filter((item) => item.price > gap).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+  return [...underGap, ...overGap].slice(0, limit).map((item) => ({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    image: item.image,
+    inStock: item.inStock,
+  }));
 }
 
 export function upsellProducts(excludeIds: string[], limit = 3): Product[] {

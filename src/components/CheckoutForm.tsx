@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useCart } from "./CartProvider";
+import { DiscountHint } from "./DiscountHint";
 import { getSellable, money, shippingFor, store } from "@/lib/catalog";
 
 function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
@@ -138,6 +139,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
           <span>{money(total)}</span>
         </div>
         <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(store.freeShippingOver)} or more.</p>
+        <DiscountHint />
         <div className="mt-3 flex gap-2">
           <input
             value={coupon}

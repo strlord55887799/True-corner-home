@@ -2,25 +2,73 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "./CartProvider";
-import { getSellable, money, shippingFor, store, upsellProducts } from "@/lib/catalog";
-import { AddToCartButton } from "./AddToCartButton";
+import { DiscountHint } from "./DiscountHint";
+import { FreeShippingProgress, type ShippingSuggestion } from "./FreeShippingProgress";
+import { money, shippingFor } from "@/lib/money";
+
+type CartItem = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  inStock: boolean;
+};
 
 export function CartView() {
   const { lines, ready, setQuantity, remove } = useCart();
+  const [itemsById, setItemsById] = useState<Record<string, CartItem>>({});
+  const [suggestions, setSuggestions] = useState<ShippingSuggestion[]>([]);
+  const [freeShippingOver, setFreeShippingOver] = useState(45);
+  const [shippingFlatRate, setShippingFlatRate] = useState(5.99);
+  const [loaded, setLoaded] = useState(false);
 
-  if (!ready) return <p className="mt-6 text-muted">Loading cart…</p>;
+  const lineKey = useMemo(() => lines.map((line) => `${line.id}:${line.quantity}`).join(","), [lines]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    void fetch("/api/cart/lookup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ lines }),
+    })
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          items?: CartItem[];
+          suggestions?: ShippingSuggestion[];
+          freeShippingOver?: number;
+          shippingFlatRate?: number;
+        };
+        if (cancelled) return;
+        const next: Record<string, CartItem> = {};
+        for (const item of data.items ?? []) next[item.id] = item;
+        setItemsById(next);
+        setSuggestions(data.suggestions ?? []);
+        if (data.freeShippingOver) setFreeShippingOver(data.freeShippingOver);
+        if (data.shippingFlatRate) setShippingFlatRate(data.shippingFlatRate);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, lineKey, lines]);
+
+  if (!ready || !loaded) return <p className="mt-6 text-muted">Loading cart…</p>;
 
   const items = lines
     .map((line) => {
-      const item = getSellable(line.id);
+      const item = itemsById[line.id];
       return item ? { ...line, item } : null;
     })
     .filter((line) => line !== null);
 
   const subtotal = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
-  const shipping = shippingFor(subtotal);
-  const upsells = upsellProducts(items.map((line) => line.id));
+  const shipping = shippingFor(subtotal, freeShippingOver, shippingFlatRate);
 
   if (items.length === 0) {
     return (
@@ -35,6 +83,7 @@ export function CartView() {
 
   return (
     <div className="mt-6 space-y-4">
+      <FreeShippingProgress subtotal={subtotal} freeShippingOver={freeShippingOver} suggestions={suggestions} />
       {items.map((line) => (
         <div key={line.id} className="flex gap-3 rounded-2xl border border-line bg-paper p-3">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
@@ -77,7 +126,8 @@ export function CartView() {
           <span>Shipping</span>
           <span>{shipping === 0 ? "Free" : money(shipping)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(store.freeShippingOver)} or more.</p>
+        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(freeShippingOver)} or more.</p>
+        <DiscountHint />
         <div className="mt-3 flex justify-between font-medium">
           <span>Total</span>
           <span>{money(subtotal + shipping)}</span>
@@ -86,21 +136,6 @@ export function CartView() {
           Checkout
         </Link>
       </div>
-      {upsells.length > 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-4">
-          <h2 className="font-serif text-2xl text-forest">Add a small extra</h2>
-          <ul className="mt-3 space-y-3">
-            {upsells.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {item.name} · {money(item.price)}
-                </span>
-                <AddToCartButton id={item.id} inStock={item.inStock} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </div>
   );
 }

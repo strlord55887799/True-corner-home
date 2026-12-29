@@ -4,7 +4,7 @@ import { cents, getBundle, getProduct, getSellable, shippingFor, store } from ".
 import { sql } from "./db";
 import { allocateDiscount, jan10Active, normalizeCode } from "./discounts";
 import { allowedCheckoutOrigin } from "./origin";
-import { notifyOwnerOfPaidOrder } from "./order-email";
+import { notifyCustomerOfPaidOrder, notifyOwnerOfPaidOrder } from "./order-email";
 import { CHECKOUT_UNAVAILABLE, paymentsMode, stripeSecret } from "./payments";
 import { subscribeEmail } from "./subscribers";
 
@@ -82,6 +82,7 @@ export type OrderRecord = {
   notes: string | null;
   access_token: string | null;
   owner_email_sent_at: string | null;
+  customer_email_sent_at: string | null;
   marketing_opt_in: boolean;
 };
 
@@ -367,6 +368,7 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
   const existing = await getOrderByStripeSession(sessionId);
   if (existing) {
     await notifyOwnerOfPaidOrder(existing);
+    await notifyCustomerOfPaidOrder(existing);
     if (existing.marketing_opt_in) await subscribePaidOrder(existing, true);
     return existing;
   }
@@ -415,12 +417,14 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
       ...priced,
     });
     await notifyOwnerOfPaidOrder(order);
+    await notifyCustomerOfPaidOrder(order);
     await subscribePaidOrder(order, session.metadata?.marketing_opt_in === "1");
     return order;
   } catch (error) {
     const raced = await getOrderByStripeSession(sessionId);
     if (raced) {
       await notifyOwnerOfPaidOrder(raced);
+      await notifyCustomerOfPaidOrder(raced);
       if (raced.marketing_opt_in) await subscribePaidOrder(raced, true);
       return raced;
     }

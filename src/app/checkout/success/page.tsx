@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PurchaseTracker } from "@/components/PurchaseTracker";
+import { SocialLinks } from "@/components/SocialLinks";
 import { ThankYouSignup } from "@/components/ThankYouSignup";
 import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
@@ -53,6 +54,7 @@ export default async function CheckoutSuccessPage({
         {showPrompt && order.access_token ? (
           <ThankYouSignup orderId={order.id} token={order.access_token} maskedEmail={maskedEmail} />
         ) : null}
+        <SocialLinks tone="page" />
         <Link href={orderConfirmationPath(order)} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
           View order
         </Link>

@@ -6,6 +6,8 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { bundleItemTotal, bundles, getBundle, getProduct, money } from "@/lib/catalog";
 import { SITE_NAME, absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return bundles.map((bundle) => ({ id: bundle.id }));
 }
@@ -97,6 +99,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
         <div className="mt-6">
           <AddToCartButton id={bundle.id} inStock={bundle.inStock} />
         </div>
+        <p className="mt-3 text-sm text-muted">Bundle price already includes savings. Discount codes do not apply to bundles.</p>
         <TrustBadges />
       </div>
       </div>
