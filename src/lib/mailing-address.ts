@@ -1,9 +1,9 @@
+export const DEFAULT_MAILING_ADDRESS = "True Corner Home, 8913 Broadway #1094, Merrillville, IN 46410";
+
 export function mailingAddress(): string {
-  return process.env.MAILING_ADDRESS?.trim() ?? "";
+  return process.env.MAILING_ADDRESS?.trim() || DEFAULT_MAILING_ADDRESS;
 }
 
 export function marketingEmailFooter(unsubscribeUrl: string): string {
-  const address = mailingAddress();
-  const unsubscribe = `Unsubscribe: ${unsubscribeUrl}`;
-  return address ? `${address}\n${unsubscribe}` : unsubscribe;
+  return `${mailingAddress()}\nUnsubscribe: ${unsubscribeUrl}`;
 }
