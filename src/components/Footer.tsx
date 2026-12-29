@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FooterSignup } from "@/components/FooterSignup";
+import { SocialLinks } from "@/components/SocialLinks";
 import { categoryPages } from "@/lib/category-seo";
 import { store } from "@/lib/catalog";
 
@@ -14,6 +15,7 @@ export function Footer() {
           <p className="font-serif text-2xl">True Corner Home</p>
           <p className="mt-2 text-sm text-paper/80">{store.tagline}</p>
           <p className="mt-3 text-sm text-paper/80">{store.location}</p>
+          <SocialLinks />
         </div>
         <div className="text-sm">
           <p className="font-medium">Shop</p>

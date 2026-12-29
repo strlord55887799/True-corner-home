@@ -2,6 +2,7 @@ import { money } from "./catalog";
 import { getSuppliers, type SupplierRecord } from "./supplier";
 import { sql } from "./db";
 import type { OrderRecord } from "./checkout";
+import { socialEmailLines } from "./social";
 
 const OWNER_EMAIL = "danmitchell085@gmail.com";
 function mailFrom(): string {
@@ -96,6 +97,60 @@ export async function notifyOwnerOfPaidOrder(order: OrderRecord): Promise<void> 
     await sql("update orders set owner_email_sent_at = now() where id = $1 and owner_email_sent_at is null", [order.id]);
   } catch (error) {
     console.error(`Order email failed for ${order.id}:`, error instanceof Error ? error.message : error);
+  }
+}
+
+export function customerOrderEmailBody(order: OrderRecord): string {
+  const lines = [
+    `Thank you for your True Corner Home order ${order.id}.`,
+    "",
+    "Items:",
+  ];
+  for (const item of order.items) {
+    lines.push(`- ${item.name} × ${item.quantity} @ ${money(item.unitPrice)} = ${money(item.lineTotal)}`);
+  }
+  lines.push(
+    "",
+    `Shipping: ${order.shipping_cents === 0 ? "Free" : money(order.shipping_cents / 100)}`,
+    `Order total: ${money(order.total_cents / 100)}`,
+    "",
+    ...socialEmailLines(),
+  );
+  return lines.join("\n");
+}
+
+export async function notifyCustomerOfPaidOrder(order: OrderRecord): Promise<void> {
+  if (order.payment_mode !== "stripe" || order.status !== "paid") return;
+  if (order.customer_email_sent_at) return;
+
+  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  if (apiKey === "") {
+    console.error(`Customer order email skipped for ${order.id}: RESEND_API_KEY is not set`);
+    return;
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+        "idempotency-key": `customer-${order.id}`,
+      },
+      body: JSON.stringify({
+        from: mailFrom(),
+        to: [order.customer_email],
+        subject: `Your True Corner Home order ${order.id}`,
+        text: customerOrderEmailBody(order),
+      }),
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      throw new Error(`Resend returned ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+    }
+    await sql("update orders set customer_email_sent_at = now() where id = $1 and customer_email_sent_at is null", [order.id]);
+  } catch (error) {
+    console.error(`Customer order email failed for ${order.id}:`, error instanceof Error ? error.message : error);
   }
 }
 

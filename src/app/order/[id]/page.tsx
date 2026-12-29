@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PurchaseTracker } from "@/components/PurchaseTracker";
+import { SocialLinks } from "@/components/SocialLinks";
 import { getOrderForConfirmation } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 
@@ -61,6 +62,7 @@ export default async function OrderPage({
           <span>{money(order.total_cents / 100)}</span>
         </div>
       </div>
+      <SocialLinks tone="page" />
       <Link href="/shop" className="mt-6 inline-block text-forest underline">
         Keep shopping
       </Link>
