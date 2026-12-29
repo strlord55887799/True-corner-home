@@ -8,12 +8,22 @@ export function ProductCard({ item }: { item: Product | Bundle }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
       <Link href={href} className="relative block aspect-square bg-cream">
-        <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(max-width: 640px) 100vw, 33vw" />
+        <Image
+          src={item.image}
+          alt={item.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, 33vw"
+          loading="lazy"
+        />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">{item.category}</p>
+            {"bestSeller" in item && item.bestSeller ? (
+              <p className="mt-1 inline-block rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-paper">Best Seller</p>
+            ) : null}
             <h3 className="mt-1 font-serif text-xl leading-tight">
               <Link href={href}>{item.name}</Link>
             </h3>

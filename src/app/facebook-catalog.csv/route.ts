@@ -1,0 +1,30 @@
+import { bundles, products } from "@/lib/catalog";
+import { SITE_NAME, SITE_URL, absoluteUrl, csvEscape } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+export function GET() {
+  const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand"];
+  const catalogItems = [
+    ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
+    ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
+  ];
+  const rows = catalogItems.map((product) =>
+    [
+      product.id,
+      product.name,
+      product.description,
+      product.inStock ? "in stock" : "out of stock",
+      "new",
+      `${product.price.toFixed(2)} USD`,
+      `${SITE_URL}${product.path}`,
+      absoluteUrl(product.image),
+      SITE_NAME,
+    ]
+      .map(csvEscape)
+      .join(","),
+  );
+  return new Response([header.join(","), ...rows].join("\n") + "\n", {
+    headers: { "content-type": "text/csv; charset=utf-8" },
+  });
+}

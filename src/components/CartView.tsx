@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
-import { getSellable, money, shippingFor, store } from "@/lib/catalog";
+import { getSellable, money, shippingFor, store, upsellProducts } from "@/lib/catalog";
+import { AddToCartButton } from "./AddToCartButton";
 
 export function CartView() {
   const { lines, ready, setQuantity, remove } = useCart();
@@ -19,6 +20,7 @@ export function CartView() {
 
   const subtotal = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
   const shipping = shippingFor(subtotal);
+  const upsells = upsellProducts(items.map((line) => line.id));
 
   if (items.length === 0) {
     return (
@@ -75,7 +77,7 @@ export function CartView() {
           <span>Shipping</span>
           <span>{shipping === 0 ? "Free" : money(shipping)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Free shipping on orders over {money(store.freeShippingOver)}.</p>
+        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(store.freeShippingOver)} or more.</p>
         <div className="mt-3 flex justify-between font-medium">
           <span>Total</span>
           <span>{money(subtotal + shipping)}</span>
@@ -84,6 +86,21 @@ export function CartView() {
           Checkout
         </Link>
       </div>
+      {upsells.length > 0 ? (
+        <div className="rounded-2xl border border-line bg-paper p-4">
+          <h2 className="font-serif text-2xl text-forest">Add a small extra</h2>
+          <ul className="mt-3 space-y-3">
+            {upsells.map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                <span>
+                  {item.name} · {money(item.price)}
+                </span>
+                <AddToCartButton id={item.id} inStock={item.inStock} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

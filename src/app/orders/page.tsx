@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { listOrders } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
@@ -16,6 +17,12 @@ type ContactMessage = {
   message: string;
 };
 
+type Subscriber = {
+  id: string;
+  created_at: string;
+  email: string;
+};
+
 export default async function OrdersPage() {
   const owner = await getOwner(await headers());
   if (!owner) {
@@ -31,10 +38,18 @@ export default async function OrdersPage() {
   const messages = await sql<ContactMessage>(
     "select id, created_at, name, email, message from contact_messages order by created_at desc limit 100",
   );
+  const subscribers = await sql<Subscriber>(
+    "select id, created_at, email from subscribers order by created_at desc limit 200",
+  );
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="font-serif text-4xl text-forest">Orders</h1>
+      <p className="mt-2 text-sm">
+        <Link href="/promo" className="text-forest underline">
+          Compose weekly promo email
+        </Link>
+      </p>
       <p className="mt-2 text-sm text-muted">
         Signed in as {owner.kind === "person" ? owner.name || owner.email || "owner" : owner.name}.
         {owner.simulated ? " Local preview uses a simulated viewer." : ""}
@@ -68,6 +83,19 @@ export default async function OrdersPage() {
                     <li key={`${order.id}-${item.id}`}>
                       {item.name} × {item.quantity}
                       {supplier ? ` · ${supplier.itemNumber}` : ""}
+                      {item.components?.length ? (
+                        <ul className="mt-1 list-disc pl-5 text-muted">
+                          {item.components.map((component) => {
+                            const part = getSupplier(component.id);
+                            return (
+                              <li key={`${order.id}-${item.id}-${component.id}`}>
+                                {component.name} × {component.quantity}
+                                {part ? ` · ${part.itemNumber}` : ""}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -77,6 +105,19 @@ export default async function OrdersPage() {
             </article>
           ))}
         </div>
+      )}
+
+      <h2 className="mt-10 font-serif text-3xl text-forest">Subscribers</h2>
+      {subscribers.length === 0 ? (
+        <p className="mt-4 rounded-2xl border border-line bg-paper p-5">No email signups yet.</p>
+      ) : (
+        <ul className="mt-4 space-y-2">
+          {subscribers.map((subscriber) => (
+            <li key={subscriber.id} className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
+              {subscriber.email}
+            </li>
+          ))}
+        </ul>
       )}
 
       <h2 className="mt-10 font-serif text-3xl text-forest">Messages</h2>

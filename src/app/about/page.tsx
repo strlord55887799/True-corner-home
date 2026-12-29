@@ -2,7 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { store } from "@/lib/catalog";
 
-export const metadata = { title: "About" };
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "About",
+  description: "About True Corner Home, a small shop for practical household products.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

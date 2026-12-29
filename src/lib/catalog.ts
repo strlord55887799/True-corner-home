@@ -11,6 +11,7 @@ export type Product = {
   featured?: boolean;
   placeholder?: boolean;
   details?: string[];
+  bestSeller?: boolean;
 };
 
 export type Bundle = {
@@ -46,6 +47,7 @@ export type Sellable = {
   featured?: boolean;
   placeholder?: boolean;
   details?: string[];
+  bestSeller?: boolean;
   productIds?: string[];
 };
 
@@ -112,4 +114,17 @@ export function shippingFor(subtotal: number): number {
   if (subtotal <= 0) return 0;
   if (subtotal >= store.freeShippingOver) return 0;
   return store.shippingFlatRate;
+}
+
+export function relatedProducts(product: Product, limit = 4): Product[] {
+  const same = products.filter((item) => item.id !== product.id && item.inStock && item.category === product.category);
+  const others = products.filter((item) => item.id !== product.id && item.inStock && item.category !== product.category);
+  return [...same, ...others].slice(0, limit);
+}
+
+export function upsellProducts(excludeIds: string[], limit = 3): Product[] {
+  return products
+    .filter((item) => item.inStock && item.price < 6 && !excludeIds.includes(item.id))
+    .sort((a, b) => a.price - b.price)
+    .slice(0, limit);
 }

@@ -1,4 +1,10 @@
-export const metadata = { title: "Privacy" };
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Privacy",
+  description: "How True Corner Home uses order, contact, and email signup information.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
@@ -6,8 +12,8 @@ export default function PrivacyPage() {
       <h1 className="font-serif text-4xl text-forest">Privacy</h1>
       <div className="mt-6 space-y-4 leading-7">
         <p>
-          True Corner Home collects the information needed to fill an order or answer a message: name, email, shipping
-          address, optional phone number, and the items you buy.
+          True Corner Home collects the information needed to fill an order, answer a message, or save an email signup:
+          name, email, shipping address, optional phone number, and the items you buy.
         </p>
         <p>
           Cart contents stay in your browser until checkout. Orders and contact messages are stored so the shop owner

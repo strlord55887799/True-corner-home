@@ -1,0 +1,48 @@
+import { bundles, products, store } from "@/lib/catalog";
+import { SITE_NAME, SITE_URL, absoluteUrl, googleCategory, xmlEscape } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+export function GET() {
+  const catalogItems = [
+    ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
+    ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
+  ];
+  const items = catalogItems
+    .map((product) => {
+      const link = `${SITE_URL}${product.path}`;
+      return `    <item>
+      <g:id>${xmlEscape(product.id)}</g:id>
+      <title>${xmlEscape(product.name)}</title>
+      <description>${xmlEscape(product.description)}</description>
+      <link>${xmlEscape(link)}</link>
+      <g:image_link>${xmlEscape(absoluteUrl(product.image))}</g:image_link>
+      <g:price>${product.price.toFixed(2)} USD</g:price>
+      <g:availability>${product.inStock ? "in_stock" : "out_of_stock"}</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>${xmlEscape(SITE_NAME)}</g:brand>
+      <g:google_product_category>${xmlEscape(googleCategory(product.category))}</g:google_product_category>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:service>Standard</g:service>
+        <g:price>${store.shippingFlatRate.toFixed(2)} USD</g:price>
+      </g:shipping>
+    </item>`;
+    })
+    .join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>${xmlEscape(SITE_NAME)}</title>
+    <link>${SITE_URL}</link>
+    <description>Product feed for ${xmlEscape(SITE_NAME)}</description>
+${items}
+  </channel>
+</rss>
+`;
+
+  return new Response(xml, {
+    headers: { "content-type": "application/xml; charset=utf-8" },
+  });
+}

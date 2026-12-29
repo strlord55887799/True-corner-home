@@ -1,0 +1,31 @@
+const DEFAULT_FROM = "onboarding@resend.dev";
+
+export async function sendShopEmail(options: {
+  to: string;
+  subject: string;
+  text: string;
+  idempotencyKey: string;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  if (apiKey === "") {
+    throw new Error("RESEND_API_KEY is not set");
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": "application/json",
+      "idempotency-key": options.idempotencyKey,
+    },
+    body: JSON.stringify({
+      from: DEFAULT_FROM,
+      to: [options.to],
+      subject: options.subject,
+      text: options.text,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Resend returned ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+  }
+}

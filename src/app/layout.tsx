@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { CartProvider } from "@/components/CartProvider";
 import { DemoBanner } from "@/components/DemoBanner";
+import { EmailSignup } from "@/components/EmailSignup";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SignupPopup } from "@/components/SignupPopup";
+import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -18,31 +22,36 @@ const sourceSans = Source_Sans_3({
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: {
-    default: "True Corner Home",
-    template: "%s · True Corner Home",
-  },
+const home = pageMetadata({
+  title: "True Corner Home",
   description: "Practical home fixes from True Corner Home. Small organization products and simple DIY supplies.",
+  path: "/",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: home.description,
+  alternates: home.alternates,
+  openGraph: home.openGraph,
+  twitter: home.twitter,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head>
-        <meta property="og:title" content="True Corner Home" />
-        <meta property="og:image" content="/og.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
-      </head>
       <body className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
         <CartProvider>
+          <AnnouncementBar />
           <DemoBanner />
           <Header />
           <main>{children}</main>
+          <EmailSignup />
           <Footer />
+          <SignupPopup />
         </CartProvider>
       </body>
     </html>

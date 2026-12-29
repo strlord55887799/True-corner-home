@@ -8,7 +8,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return { title: getArticle(slug)?.title ?? "Builder Tip" };
+  const article = getArticle(slug);
+  if (!article) return { title: "Builder Tip" };
+  const { pageMetadata } = await import("@/lib/site");
+  return pageMetadata({
+    title: article.title,
+    description: article.summary,
+    path: `/tips/${article.slug}`,
+  });
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,7 +1,13 @@
 import { ContactForm } from "@/components/ContactForm";
 import { store } from "@/lib/catalog";
 
-export const metadata = { title: "Contact" };
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Contact True Corner Home about an order or a product.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

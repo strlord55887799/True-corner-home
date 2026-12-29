@@ -4,6 +4,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { articles } from "@/lib/articles";
 import { featuredBundles, featuredProducts, money, store } from "@/lib/catalog";
 
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "True Corner Home",
+  description: "Practical home fixes from True Corner Home. Small organization products and simple DIY supplies.",
+  path: "/",
+});
+
 export default function HomePage() {
   const products = featuredProducts().slice(0, 6);
   const bundles = featuredBundles();
@@ -29,7 +37,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Free shipping on orders over {money(store.freeShippingOver)}. Ships from {store.location}.
+            Free shipping on orders of {money(store.freeShippingOver)} or more. Ships from {store.location}.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">

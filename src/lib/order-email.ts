@@ -33,9 +33,17 @@ export function orderEmailBody(order: OrderRecord): string {
     lines.push(
       `- ${item.name}${extra ? ` (${extra})` : ""} × ${item.quantity} @ ${money(item.unitPrice)} = ${money(item.lineTotal)}`,
     );
+    for (const component of item.components ?? []) {
+      const part = getSupplier(component.id);
+      const detail = part ? `${part.itemNumber} · ${part.productUrl}` : "";
+      lines.push(`  - ${component.name}${detail ? ` (${detail})` : ""} × ${component.quantity}`);
+    }
+  }
+  lines.push("");
+  if (order.discount_cents > 0) {
+    lines.push(`Discount: ${order.discount_code ?? "code"} −${money(order.discount_cents / 100)}`);
   }
   lines.push(
-    "",
     `Shipping charged: ${order.shipping_cents === 0 ? "Free" : money(order.shipping_cents / 100)}`,
     `Order total: ${money(order.total_cents / 100)}`,
   );

@@ -22,7 +22,8 @@ export function Footer() {
         <div className="text-sm">
           <p className="font-medium">Help</p>
           <div className="mt-3 flex flex-col gap-2 text-paper/85">
-            <Link href="/shipping">Shipping & returns</Link>
+            <Link href="/shipping">Shipping</Link>
+            <Link href="/returns">Returns</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/about">About</Link>
