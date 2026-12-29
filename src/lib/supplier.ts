@@ -4,6 +4,7 @@ export type SupplierRecord = {
   itemNumber: string;
   productUrl: string;
   casePack: number;
+  casePrice?: number;
   unitCost: number;
 };
 

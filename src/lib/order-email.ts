@@ -31,13 +31,15 @@ export function orderEmailBody(order: OrderRecord): string {
   lines.push("", "Items:");
   for (const item of order.items) {
     const supplier = getSupplier(item.id);
-    const extra = supplier ? `${supplier.itemNumber} · ${supplier.productUrl}` : "";
+    const extra = supplier
+      ? `${supplier.itemNumber} · case pack ${supplier.casePack} · ${supplier.productUrl}`
+      : "";
     lines.push(
       `- ${item.name}${extra ? ` (${extra})` : ""} × ${item.quantity} @ ${money(item.unitPrice)} = ${money(item.lineTotal)}`,
     );
     for (const component of item.components ?? []) {
       const part = getSupplier(component.id);
-      const detail = part ? `${part.itemNumber} · ${part.productUrl}` : "";
+      const detail = part ? `${part.itemNumber} · case pack ${part.casePack} · ${part.productUrl}` : "";
       lines.push(`  - ${component.name}${detail ? ` (${detail})` : ""} × ${component.quantity}`);
     }
   }

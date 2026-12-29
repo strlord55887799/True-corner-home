@@ -12,6 +12,7 @@ export type Product = {
   placeholder?: boolean;
   details?: string[];
   bestSeller?: boolean;
+  brand?: string;
 };
 
 export type Bundle = {

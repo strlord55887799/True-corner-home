@@ -87,7 +87,7 @@ export default async function OrdersPage() {
                   return (
                     <li key={`${order.id}-${item.id}`}>
                       {item.name} × {item.quantity}
-                      {supplier ? ` · ${supplier.itemNumber}` : ""}
+                      {supplier ? ` · ${supplier.itemNumber} · case ${supplier.casePack}` : ""}
                       {item.components?.length ? (
                         <ul className="mt-1 list-disc pl-5 text-muted">
                           {item.components.map((component) => {
@@ -95,7 +95,7 @@ export default async function OrdersPage() {
                             return (
                               <li key={`${order.id}-${item.id}-${component.id}`}>
                                 {component.name} × {component.quantity}
-                                {part ? ` · ${part.itemNumber}` : ""}
+                                {part ? ` · ${part.itemNumber} · case ${part.casePack}` : ""}
                               </li>
                             );
                           })}

@@ -21,7 +21,8 @@ export function GET() {
       <g:price>${product.price.toFixed(2)} USD</g:price>
       <g:availability>${product.inStock ? "in_stock" : "out_of_stock"}</g:availability>
       <g:condition>new</g:condition>
-      <g:brand>${xmlEscape(SITE_NAME)}</g:brand>
+      <g:brand>${xmlEscape(("brand" in product && product.brand) || SITE_NAME)}</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
       <g:google_product_category>${xmlEscape(googleCategory(product.category))}</g:google_product_category>
       <g:shipping>
         <g:country>US</g:country>
