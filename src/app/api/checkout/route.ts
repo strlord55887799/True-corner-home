@@ -1,17 +1,22 @@
 import { createStripeCheckout, placeDemoOrder, type CartLineInput, type CustomerInput } from "@/lib/checkout";
 import { paymentsMode } from "@/lib/payments";
+import { allowRequest, clientKey } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    if (!allowRequest(`checkout:${clientKey(request)}`, 12, 10 * 60 * 1000)) {
+      return Response.json({ error: "Please wait a few minutes and try checkout again." }, { status: 429 });
+    }
+
     const body = (await request.json()) as { items?: CartLineInput[]; customer?: CustomerInput };
     const items = body.items ?? [];
     const customer = body.customer ?? ({} as CustomerInput);
 
     if (paymentsMode() === "demo") {
       const order = await placeDemoOrder(items, customer);
-      return Response.json({ orderId: order.id, mode: "demo" });
+      return Response.json({ orderId: order.id, accessToken: order.access_token, mode: "demo" });
     }
 
     const origin = request.headers.get("origin") ?? "";

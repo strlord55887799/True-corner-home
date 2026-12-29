@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOrder } from "@/lib/checkout";
+import { getOrderForConfirmation } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order" };
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ token?: string }>;
+}) {
   const { id } = await params;
-  const order = await getOrder(id);
+  const { token } = await searchParams;
+  const order = await getOrderForConfirmation(id, token ?? "");
   if (!order) notFound();
 
   return (

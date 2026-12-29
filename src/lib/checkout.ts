@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import Stripe from "stripe";
 import { cents, getSellable, shippingFor, store } from "./catalog";
 import { sql } from "./db";
+import { allowedCheckoutOrigin } from "./origin";
 import { paymentsMode, stripeSecret } from "./payments";
 
 export type CartLineInput = {
@@ -50,6 +51,7 @@ export type OrderRecord = {
   shipping_cents: number;
   total_cents: number;
   notes: string | null;
+  access_token: string | null;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -133,13 +135,14 @@ export async function saveOrder(options: {
   total: number;
 }): Promise<OrderRecord> {
   const id = `ord_${randomUUID()}`;
+  const accessToken = randomBytes(32).toString("hex");
   const rows = await sql<OrderRecord>(
     `insert into orders (
       id, status, payment_mode, stripe_session_id, customer_name, customer_email, customer_phone,
       shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal,
-      items, subtotal_cents, shipping_cents, total_cents, notes
+      items, subtotal_cents, shipping_cents, total_cents, notes, access_token
     ) values (
-      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17,$18
     ) returning *`,
     [
       id,
@@ -159,6 +162,7 @@ export async function saveOrder(options: {
       cents(options.shipping),
       cents(options.total),
       options.customer.notes || null,
+      accessToken,
     ],
   );
   return normalizeOrder(rows[0]);
@@ -168,6 +172,21 @@ export async function getOrder(id: string): Promise<OrderRecord | null> {
   if (!/^ord_[0-9a-f-]{36}$/i.test(id)) return null;
   const rows = await sql<OrderRecord>("select * from orders where id = $1", [id]);
   return rows[0] ? normalizeOrder(rows[0]) : null;
+}
+
+export async function getOrderForConfirmation(id: string, token: string): Promise<OrderRecord | null> {
+  if (!/^[0-9a-f]{64}$/i.test(token)) return null;
+  const order = await getOrder(id);
+  if (!order?.access_token) return null;
+  const expected = Buffer.from(order.access_token);
+  const received = Buffer.from(token);
+  if (expected.length !== received.length || !timingSafeEqual(expected, received)) return null;
+  return order;
+}
+
+export function orderConfirmationPath(order: Pick<OrderRecord, "id" | "access_token">): string {
+  if (!order.access_token) return `/order/${order.id}`;
+  return `/order/${order.id}?token=${encodeURIComponent(order.access_token)}`;
 }
 
 export async function getOrderByStripeSession(sessionId: string): Promise<OrderRecord | null> {
@@ -201,7 +220,7 @@ export async function createStripeCheckout(
 ): Promise<{ url: string }> {
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected yet.");
-  if (!/^https?:\/\/[^/]+$/i.test(origin)) throw new Error("Could not start checkout from this page.");
+  const allowedOrigin = allowedCheckoutOrigin(origin);
 
   const priced = priceCart(lines);
   const customer = validateCustomer(customerInput);
@@ -210,8 +229,8 @@ export async function createStripeCheckout(
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     customer_email: customer.email,
-    success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/checkout?canceled=1`,
+    success_url: `${allowedOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${allowedOrigin}/checkout?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
     metadata: {
       customer_name: customer.name,
