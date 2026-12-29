@@ -6,6 +6,7 @@ export async function sendShopEmail(options: {
   to: string;
   subject: string;
   text: string;
+  html?: string;
   idempotencyKey: string;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
@@ -24,6 +25,7 @@ export async function sendShopEmail(options: {
       to: [options.to],
       subject: options.subject,
       text: options.text,
+      ...(options.html ? { html: options.html } : {}),
     }),
   });
   if (!response.ok) {
