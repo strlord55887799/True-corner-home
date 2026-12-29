@@ -14,6 +14,7 @@ type CartContextValue = {
   add: (id: string, quantity?: number) => void;
   setQuantity: (id: string, quantity: number) => void;
   remove: (id: string) => void;
+  replace: (lines: CartLine[]) => void;
   clear: () => void;
 };
 
@@ -70,6 +71,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
       },
       remove: (id) => setLines((current) => current.filter((line) => line.id !== id)),
+      replace: (next) =>
+        setLines(
+          next
+            .filter((line) => line && typeof line.id === "string")
+            .map((line) => ({ id: line.id, quantity: Math.min(20, Math.max(1, Number(line.quantity) || 1)) })),
+        ),
       clear: () => setLines([]),
     };
   }, [lines, ready]);
