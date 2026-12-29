@@ -7,7 +7,8 @@ import { CartCheckout } from "./CartCheckout";
 import { useCart } from "./CartProvider";
 import { DiscountHint } from "./DiscountHint";
 import { FreeShippingProgress, type ShippingSuggestion } from "./FreeShippingProgress";
-import { money, shippingFor } from "@/lib/money";
+import { displayedCartTotals, type CheckoutQuote } from "@/lib/cart-totals";
+import { money } from "@/lib/money";
 
 type CartItem = {
   id: string;
@@ -24,6 +25,7 @@ export function CartView() {
   const [freeShippingOver, setFreeShippingOver] = useState(45);
   const [shippingFlatRate, setShippingFlatRate] = useState(5.99);
   const [loaded, setLoaded] = useState(false);
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
 
   const lineKey = useMemo(() => lines.map((line) => `${line.id}:${line.quantity}`).join(","), [lines]);
 
@@ -68,8 +70,8 @@ export function CartView() {
     })
     .filter((line) => line !== null);
 
-  const subtotal = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
-  const shipping = shippingFor(subtotal, freeShippingOver, shippingFlatRate);
+  const merchandise = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
+  const totals = displayedCartTotals(merchandise, quote, freeShippingOver, shippingFlatRate);
 
   if (items.length === 0) {
     return (
@@ -84,7 +86,7 @@ export function CartView() {
 
   return (
     <div className="mt-6 space-y-4">
-      <FreeShippingProgress subtotal={subtotal} freeShippingOver={freeShippingOver} suggestions={suggestions} />
+      <FreeShippingProgress subtotal={totals.shippingBasis} freeShippingOver={freeShippingOver} suggestions={suggestions} />
       {items.map((line) => (
         <div key={line.id} className="flex gap-3 rounded-2xl border border-line bg-paper p-3">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
@@ -121,19 +123,25 @@ export function CartView() {
       <div className="rounded-2xl border border-line bg-paper p-4">
         <div className="flex justify-between text-sm">
           <span>Subtotal</span>
-          <span>{money(subtotal)}</span>
+          <span>{money(totals.subtotal)}</span>
         </div>
+        {totals.discount > 0 && totals.discountCode ? (
+          <div className="mt-2 flex justify-between text-sm">
+            <span>{totals.discountCode}</span>
+            <span>-{money(totals.discount)}</span>
+          </div>
+        ) : null}
         <div className="mt-2 flex justify-between text-sm">
           <span>Shipping</span>
-          <span>{shipping === 0 ? "Free" : money(shipping)}</span>
+          <span>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(freeShippingOver)} or more.</p>
+        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(freeShippingOver)} or more after discount.</p>
         <DiscountHint />
         <div className="mt-3 flex justify-between font-medium">
           <span>Total</span>
-          <span>{money(subtotal + shipping)}</span>
+          <span>{money(totals.total)}</span>
         </div>
-        <CartCheckout lines={lines} />
+        <CartCheckout lines={lines} onQuote={setQuote} />
       </div>
     </div>
   );
