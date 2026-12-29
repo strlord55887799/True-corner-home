@@ -14,7 +14,6 @@ export function Footer() {
         <div>
           <p className="font-serif text-2xl">True Corner Home</p>
           <p className="mt-2 text-sm text-paper/80">{store.tagline}</p>
-          <p className="mt-3 text-sm text-paper/80">{store.location}</p>
           <SocialLinks />
         </div>
         <div className="text-sm">

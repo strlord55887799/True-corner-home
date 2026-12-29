@@ -20,7 +20,6 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="min-w-0" onClick={() => setOpen(false)}>
           <span className="block font-serif text-xl leading-none text-forest">True Corner Home</span>
-          <span className="mt-1 block truncate text-xs text-muted">Cedar Lake, Indiana</span>
         </Link>
         <nav className="hidden items-center gap-5 text-sm md:flex">
           {links.map((link) => (
