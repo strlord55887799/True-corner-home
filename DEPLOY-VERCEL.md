@@ -37,6 +37,11 @@ Set these for Production, and for Preview if preview deployments should use the 
 | `RESEND_FROM` | A sender Resend accepts. `onboarding@resend.dev` works only for the Resend account owner's address until a domain is verified. |
 | `OWNER_PASSWORD` | Password for `/orders` and `/promo` |
 | `SESSION_SECRET` | Long random string used to sign the owner cookie |
+| `NEXT_PUBLIC_GOOGLE_ADS_ID` | Optional. Google Ads tag ID in the form `AW-XXXXXXXXX`. Leave unset to load no Ads tag. |
+| `NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL` | Optional. Conversion label used with the Ads ID after a paid Stripe order. |
+| `NEXT_PUBLIC_GA_ID` | Optional. GA4 measurement ID. When set, a paid order also sends a `purchase` event. |
+
+`NEXT_PUBLIC_` values are included in the browser build. Set them before the production build and redeploy after changing them.
 
 `CURSOR_APP_ID` is set by Grok Build only. Leave it unset on Vercel.
 

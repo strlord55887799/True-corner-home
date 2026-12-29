@@ -134,7 +134,7 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
       throw new Error("Discount codes cannot be combined with bundle prices.");
     }
     if (code === "JAN10" && !jan10Active(options.now ?? new Date())) {
-      throw new Error("JAN10 is valid only on January 16 and 17, 2027, through 11:59 PM Central Time.");
+      throw new Error("JAN10 is valid January 1–31, 2027, through 11:59 PM Central Time.");
     }
     if (code === "WELCOME10") {
       const email = String(options.email ?? "").trim().toLowerCase();

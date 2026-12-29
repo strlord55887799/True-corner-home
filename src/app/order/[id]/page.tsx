@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PurchaseTracker } from "@/components/PurchaseTracker";
 import { getOrderForConfirmation } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 
@@ -20,6 +21,17 @@ export default async function OrderPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      <PurchaseTracker
+        orderId={order.id}
+        value={order.total_cents / 100}
+        paid={order.status === "paid" && order.payment_mode === "stripe"}
+        items={order.items.map((item) => ({
+          item_id: item.id,
+          item_name: item.name,
+          price: item.unitPrice,
+          quantity: item.quantity,
+        }))}
+      />
       <h1 className="font-serif text-4xl text-forest">Order received</h1>
       <p className="mt-3 text-muted">
         {order.payment_mode === "demo"

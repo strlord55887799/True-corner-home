@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, pageMetadata } from "@/lib/site";
+import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Returns",
@@ -16,12 +16,16 @@ export default function ReturnsPage() {
           unless the item was damaged or the wrong product was sent.
         </p>
         <p>
+          Address returns to True Corner Home Returns. Contact the shop before sending a return so the package can be
+          matched to your order.
+        </p>
+        <p>
           If something arrives damaged or incorrect, contact the shop within 7 days with your order number and a photo.
           The shop will replace the item or refund it.
         </p>
         <p>
-          Refunds go back to the original payment method after the return is received. Questions can be sent to{" "}
-          {CONTACT_EMAIL}.
+          Refunds go back to the original payment method after the return is received. Questions can be sent from the
+          contact page.
         </p>
       </div>
     </div>

@@ -37,7 +37,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Free shipping on orders of {money(store.freeShippingOver)} or more. Ships from {store.location}.
+            Free shipping on orders of {money(store.freeShippingOver)} or more. Ships from our fulfillment partner, typically delivered in 3–7 business days.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">

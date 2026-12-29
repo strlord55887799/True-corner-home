@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { money, type Bundle, type Product } from "@/lib/catalog";
+import { bundleItemTotal, money, type Bundle, type Product } from "@/lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function ProductCard({ item }: { item: Product | Bundle }) {
@@ -30,6 +30,11 @@ export function ProductCard({ item }: { item: Product | Bundle }) {
           </div>
           <p className="shrink-0 font-medium">{money(item.price)}</p>
         </div>
+        {"productIds" in item ? (
+          <p className="text-sm text-muted">
+            Save {money(Math.round((bundleItemTotal(item.productIds) - item.price) * 100) / 100)}
+          </p>
+        ) : null}
         {item.placeholder ? (
           <p className="rounded-full bg-cream px-2 py-1 text-xs text-muted">Placeholder</p>
         ) : null}

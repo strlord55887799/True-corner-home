@@ -1,5 +1,4 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { getProduct, money } from "./catalog";
 import { sql } from "./db";
 import { sendShopEmail } from "./mail";
 import { siteUrl } from "./site";
@@ -14,34 +13,25 @@ export type Subscriber = {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function welcomeLine(id: string): string {
-  const product = getProduct(id);
-  if (!product) return `- ${id}`;
-  return `- ${product.name} (${money(product.price)})`;
-}
-
 export function welcomeEmailText(unsubscribeUrl: string): string {
   return [
     "Hello,",
     "",
-    "Welcome to True Corner Home. We're a small shop in Cedar Lake, Indiana, carrying organization products and simple DIY supplies for everyday rooms.",
+    "Welcome to True Corner Home. We're a small shop in Cedar Lake, Indiana, selling practical things for everyday rooms: storage, cleaning supplies, kitchen and bath essentials, and simple tools.",
     "",
-    "If you're starting with one area of your home, these are a few places to begin:",
-    welcomeLine("freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves"),
-    welcomeLine("25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer"),
-    welcomeLine("microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card"),
-    welcomeLine("picture-hanging-kit"),
+    "To help you get started, take 10% off your first order with code WELCOME10. Enter it at checkout.",
     "",
-    "Free shipping on orders of $45.00 or more. Orders under $45.00 have a $5.99 shipping charge.",
+    "Shipping is free on orders of $45 or more, calculated after any discount. Orders under $45 ship for $5.99.",
     "",
-    "Take 10% off your first order with code WELCOME10. Valid once per new customer; cannot be combined with bundle prices or other offers.",
+    `Shop the collection: ${siteUrl()}/shop`,
     "",
-    "Explore True Corner Home",
-    `${siteUrl()}/shop`,
+    "WELCOME10 is valid once per new customer on a first order. Use the email address you signed up with. It can't be combined with bundle prices or other offers.",
     "",
-    "Thanks for joining us,",
+    "Thanks,",
     "True Corner Home",
+    "Cedar Lake, Indiana",
     "",
+    "You're receiving this because you signed up for emails from True Corner Home.",
     `Unsubscribe: ${unsubscribeUrl}`,
   ].join("\n");
 }
@@ -74,7 +64,7 @@ export async function subscribeEmail(emailInput: string): Promise<void> {
   try {
     await sendShopEmail({
       to: email,
-      subject: "Welcome to True Corner Home",
+      subject: "Welcome to True Corner Home: 10% off your first order",
       text: welcomeEmailText(unsubscribeUrl),
       idempotencyKey: `welcome-${subscriber.id}`,
     });

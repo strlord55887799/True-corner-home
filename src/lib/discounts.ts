@@ -16,7 +16,7 @@ export function jan10Active(now = new Date()): boolean {
   }).formatToParts(now);
   const read = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
   const stamp = `${read("year")}-${read("month")}-${read("day")} ${read("hour")}:${read("minute")}`;
-  return stamp >= "2027-01-16 00:00" && stamp <= "2027-01-17 23:59";
+  return stamp >= "2027-01-01 00:00" && stamp <= "2027-01-31 23:59";
 }
 
 export function allocateDiscount(lineCents: number[], discountCents: number): number[] {

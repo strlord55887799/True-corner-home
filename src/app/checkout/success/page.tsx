@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PurchaseTracker } from "@/components/PurchaseTracker";
 import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 
@@ -27,6 +28,17 @@ export default async function CheckoutSuccessPage({
     const order = await fulfillStripeSession(sessionId);
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
+        <PurchaseTracker
+          orderId={order.id}
+          value={order.total_cents / 100}
+          paid={order.status === "paid" && order.payment_mode === "stripe"}
+          items={order.items.map((item) => ({
+            item_id: item.id,
+            item_name: item.name,
+            price: item.unitPrice,
+            quantity: item.quantity,
+          }))}
+        />
         <h1 className="font-serif text-4xl text-forest">Thank you</h1>
         <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>
         <p className="mt-2">Total {money(order.total_cents / 100)}</p>
