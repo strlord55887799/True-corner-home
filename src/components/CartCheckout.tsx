@@ -1,16 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CheckoutQuote } from "@/lib/cart-totals";
 import type { CartLine } from "./CartProvider";
 
 const COUPON_KEY = "tch-checkout-coupon";
 
-export function CartCheckout({ lines }: { lines: CartLine[] }) {
+export function CartCheckout({
+  lines,
+  onQuote,
+}: {
+  lines: CartLine[];
+  onQuote: (quote: CheckoutQuote | null) => void;
+}) {
   const [coupon, setCoupon] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const applied = useRef<{ coupon: string; email: string } | null>(null);
+  const onQuoteRef = useRef(onQuote);
+  const linesRef = useRef(lines);
+  onQuoteRef.current = onQuote;
+  linesRef.current = lines;
 
   useEffect(() => {
     try {
@@ -21,25 +33,49 @@ export function CartCheckout({ lines }: { lines: CartLine[] }) {
     }
   }, []);
 
+  const lineKey = lines.map((line) => `${line.id}:${line.quantity}`).join(",");
+
+  useEffect(() => {
+    const current = applied.current;
+    if (!current) return;
+    let cancelled = false;
+    void quoteCart(linesRef.current, current.coupon, current.email).then((result) => {
+      if (cancelled) return;
+      if (!result.ok) {
+        applied.current = null;
+        onQuoteRef.current(null);
+        setError(result.error);
+        setMessage("");
+        return;
+      }
+      onQuoteRef.current(result.quote);
+      setMessage(result.quote.message || (result.quote.discount ? "Code applied." : "Code checked."));
+      setError("");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lineKey]);
+
   async function applyCode() {
     setError("");
     setMessage("");
-    const response = await fetch("/api/checkout/quote", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: lines, coupon, email }),
-    });
-    const data = (await response.json()) as { error?: string; message?: string; discount?: number };
-    if (!response.ok) {
-      setError(data.error || "That code could not be applied.");
+    const result = await quoteCart(lines, coupon, email);
+    if (!result.ok) {
+      applied.current = null;
+      onQuote(null);
+      setError(result.error);
       return;
     }
+    const normalized = coupon.trim().toUpperCase();
+    applied.current = { coupon: normalized, email };
     try {
-      sessionStorage.setItem(COUPON_KEY, coupon.trim().toUpperCase());
+      sessionStorage.setItem(COUPON_KEY, normalized);
     } catch {
       // The checkout request still sends the typed code.
     }
-    setMessage(data.message || (data.discount ? "Code applied." : "Code checked."));
+    onQuote(result.quote);
+    setMessage(result.quote.message || (result.quote.discount ? "Code applied." : "Code checked."));
   }
 
   async function checkout() {
@@ -69,7 +105,14 @@ export function CartCheckout({ lines }: { lines: CartLine[] }) {
         <input
           id="cart-coupon"
           value={coupon}
-          onChange={(event) => setCoupon(event.target.value)}
+          onChange={(event) => {
+            setCoupon(event.target.value);
+            if (applied.current) {
+              applied.current = null;
+              onQuote(null);
+              setMessage("");
+            }
+          }}
           className="w-full rounded-full border border-line px-3 py-2 text-sm"
         />
         <button type="button" className="rounded-full border border-forest px-3 py-2 text-sm text-forest" onClick={() => void applyCode()}>
@@ -83,7 +126,14 @@ export function CartCheckout({ lines }: { lines: CartLine[] }) {
           <input
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (applied.current) {
+                applied.current = null;
+                onQuote(null);
+                setMessage("");
+              }
+            }}
             className="mt-1 w-full rounded-full border border-line px-3 py-2 text-sm"
           />
         </label>
@@ -100,4 +150,31 @@ export function CartCheckout({ lines }: { lines: CartLine[] }) {
       </button>
     </div>
   );
+}
+
+async function quoteCart(
+  lines: CartLine[],
+  coupon: string,
+  email: string,
+): Promise<{ ok: true; quote: CheckoutQuote } | { ok: false; error: string }> {
+  const response = await fetch("/api/checkout/quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ items: lines, coupon, email }),
+  });
+  const data = (await response.json()) as CheckoutQuote & { error?: string };
+  if (!response.ok) {
+    return { ok: false, error: data.error || "That code could not be applied." };
+  }
+  return {
+    ok: true,
+    quote: {
+      subtotal: data.subtotal,
+      discount: data.discount,
+      discountCode: data.discountCode,
+      shipping: data.shipping,
+      total: data.total,
+      message: data.message,
+    },
+  };
 }
