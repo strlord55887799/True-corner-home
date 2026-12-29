@@ -1,16 +1,29 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const HIDDEN_PATHS = ["/cart", "/checkout", "/checkout/success", "/orders", "/promo", "/unsubscribe"];
+
+function hiddenOn(pathname: string): boolean {
+  return HIDDEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 export function SignupPopup() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
+  const hidden = hiddenOn(pathname);
 
   useEffect(() => {
+    if (hidden) {
+      setOpen(false);
+      return;
+    }
     if (window.localStorage.getItem("tch-signup-dismissed") === "1") return;
     const timer = window.setTimeout(() => setOpen(true), 12000);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [hidden]);
 
   function dismiss() {
     window.localStorage.setItem("tch-signup-dismissed", "1");
@@ -34,7 +47,7 @@ export function SignupPopup() {
     window.localStorage.setItem("tch-signup-dismissed", "1");
   }
 
-  if (!open) return null;
+  if (hidden || !open) return null;
 
   return (
     <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl border border-line bg-paper p-4 shadow-lg">
