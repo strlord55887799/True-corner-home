@@ -13,6 +13,7 @@ export type Product = {
   details?: string[];
   bestSeller?: boolean;
   brand?: string;
+  subcategory?: string;
 };
 
 export type Bundle = {
@@ -96,13 +97,14 @@ export function featuredBundles(): Bundle[] {
   return bundles.filter((bundle) => bundle.featured && bundle.inStock);
 }
 
-export function searchCatalog(query: string, category: string): { products: Product[]; bundles: Bundle[] } {
+export function searchCatalog(query: string, category: string, subcategory = ""): { products: Product[]; bundles: Bundle[] } {
   const needle = query.trim().toLowerCase();
-  const matches = (item: { name: string; description: string; category: string }) => {
+  const matches = (item: { name: string; description: string; category: string; subcategory?: string }) => {
     const inCategory = category === "All" || category === "" || item.category === category;
     if (!inCategory) return false;
+    if (subcategory && item.subcategory !== subcategory) return false;
     if (!needle) return true;
-    return `${item.name} ${item.description} ${item.category}`.toLowerCase().includes(needle);
+    return `${item.name} ${item.description} ${item.category} ${item.subcategory ?? ""}`.toLowerCase().includes(needle);
   };
 
   return {
