@@ -43,11 +43,48 @@ export function GuideBody({ markdown }: { markdown: string }) {
     <div className="mt-6 space-y-4 text-base leading-7">
       {blocks.map((block) => {
         const lines = block.split("\n").filter(Boolean);
+        if (lines[0]?.startsWith("### ")) {
+          return (
+            <h3 key={block} className="pt-1 font-serif text-xl text-forest">
+              {lines[0].slice(4)}
+            </h3>
+          );
+        }
         if (lines[0]?.startsWith("## ")) {
           return (
             <h2 key={block} className="pt-2 font-serif text-2xl text-forest">
               {lines[0].slice(3)}
             </h2>
+          );
+        }
+        if (lines.length > 1 && lines.every((line) => line.startsWith("|"))) {
+          const rows = lines
+            .filter((line) => !/^\|\s*-+/.test(line))
+            .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+          const [header, ...body] = rows;
+          return (
+            <table key={block} className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr>
+                  {header.map((cell) => (
+                    <th key={cell} className="border border-line px-3 py-2">
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {body.map((row) => (
+                  <tr key={row.join("-")}>
+                    {row.map((cell) => (
+                      <td key={cell} className="border border-line px-3 py-2">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           );
         }
         if (lines.every((line) => /^\d+\.\s/.test(line) || /^[-*]\s/.test(line))) {
