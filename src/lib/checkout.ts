@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { cents, getSellable, shippingFor, store } from "./catalog";
 import { sql } from "./db";
 import { allowedCheckoutOrigin } from "./origin";
+import { notifyOwnerOfPaidOrder } from "./order-email";
 import { paymentsMode, stripeSecret } from "./payments";
 
 export type CartLineInput = {
@@ -19,6 +20,7 @@ export type CustomerInput = {
   city: string;
   state: string;
   postal: string;
+  country: string;
   notes?: string;
 };
 
@@ -46,12 +48,14 @@ export type OrderRecord = {
   shipping_city: string;
   shipping_state: string;
   shipping_postal: string;
+  shipping_country: string | null;
   items: PricedLine[];
   subtotal_cents: number;
   shipping_cents: number;
   total_cents: number;
   notes: string | null;
   access_token: string | null;
+  owner_email_sent_at: string | null;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,6 +113,7 @@ export function validateCustomer(input: CustomerInput): CustomerInput {
     city: String(input.city ?? "").trim(),
     state: String(input.state ?? "").trim(),
     postal: String(input.postal ?? "").trim(),
+    country: String(input.country ?? "").trim().toUpperCase() || "US",
     notes: String(input.notes ?? "").trim(),
   };
 
@@ -120,6 +125,7 @@ export function validateCustomer(input: CustomerInput): CustomerInput {
   if (customer.city.length < 2 || customer.city.length > 80) throw new Error("Enter a city.");
   if (customer.state.length < 2 || customer.state.length > 40) throw new Error("Enter a state.");
   if (customer.postal.length < 3 || customer.postal.length > 20) throw new Error("Enter a ZIP code.");
+  if (customer.country.length < 2 || customer.country.length > 40) throw new Error("Enter a country.");
   if (customer.notes.length > 500) throw new Error("Notes are too long.");
   return customer;
 }
@@ -139,10 +145,10 @@ export async function saveOrder(options: {
   const rows = await sql<OrderRecord>(
     `insert into orders (
       id, status, payment_mode, stripe_session_id, customer_name, customer_email, customer_phone,
-      shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal,
+      shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal, shipping_country,
       items, subtotal_cents, shipping_cents, total_cents, notes, access_token
     ) values (
-      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17,$18
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18,$19
     ) returning *`,
     [
       id,
@@ -157,6 +163,7 @@ export async function saveOrder(options: {
       options.customer.city,
       options.customer.state,
       options.customer.postal,
+      options.customer.country,
       JSON.stringify(options.items),
       cents(options.subtotal),
       cents(options.shipping),
@@ -232,6 +239,7 @@ export async function createStripeCheckout(
     success_url: `${allowedOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${allowedOrigin}/checkout?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
+    phone_number_collection: { enabled: true },
     metadata: {
       customer_name: customer.name,
       customer_phone: customer.phone ?? "",
@@ -241,6 +249,7 @@ export async function createStripeCheckout(
       city: customer.city,
       state: customer.state,
       postal: customer.postal,
+      country: customer.country,
       cart: priced.items.map((item) => `${item.id}:${item.quantity}`).join(","),
     },
     line_items: [
@@ -273,7 +282,10 @@ export async function createStripeCheckout(
 
 export async function fulfillStripeSession(sessionId: string): Promise<OrderRecord> {
   const existing = await getOrderByStripeSession(sessionId);
-  if (existing) return existing;
+  if (existing) {
+    await notifyOwnerOfPaidOrder(existing);
+    return existing;
+  }
 
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected.");
@@ -292,26 +304,32 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
   const customer = validateCustomer({
     name: shippingDetails?.name || session.metadata?.customer_name || "Customer",
     email: session.customer_details?.email || session.customer_email || "",
-    phone: session.metadata?.customer_phone || "",
+    phone: session.customer_details?.phone || session.metadata?.customer_phone || "",
     line1: address?.line1 || session.metadata?.line1 || "",
     line2: address?.line2 || session.metadata?.line2 || "",
     city: address?.city || session.metadata?.city || "",
     state: address?.state || session.metadata?.state || "",
     postal: address?.postal_code || session.metadata?.postal || "",
+    country: address?.country || session.metadata?.country || "US",
     notes: session.metadata?.notes || "",
   });
 
   try {
-    return await saveOrder({
+    const order = await saveOrder({
       status: "paid",
       paymentMode: "stripe",
       stripeSessionId: session.id,
       customer,
       ...priced,
     });
+    await notifyOwnerOfPaidOrder(order);
+    return order;
   } catch (error) {
     const raced = await getOrderByStripeSession(sessionId);
-    if (raced) return raced;
+    if (raced) {
+      await notifyOwnerOfPaidOrder(raced);
+      return raced;
+    }
     throw error;
   }
 }

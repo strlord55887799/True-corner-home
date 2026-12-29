@@ -40,6 +40,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
       city: String(form.get("city") ?? ""),
       state: String(form.get("state") ?? ""),
       postal: String(form.get("postal") ?? ""),
+      country: String(form.get("country") ?? "US"),
       notes: String(form.get("notes") ?? ""),
     };
 
@@ -128,6 +129,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
           <Field name="state" label="State" autoComplete="address-level1" required />
           <Field name="postal" label="ZIP" autoComplete="postal-code" required />
         </div>
+        <Field name="country" label="Country" autoComplete="country" required defaultValue="US" />
         <label className="text-sm">
           Order notes (optional)
           <textarea name="notes" rows={3} className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
@@ -152,12 +154,14 @@ function Field({
   type = "text",
   autoComplete,
   required,
+  defaultValue,
 }: {
   name: string;
   label: string;
   type?: string;
   autoComplete?: string;
   required?: boolean;
+  defaultValue?: string;
 }) {
   return (
     <label className="text-sm">
@@ -167,6 +171,7 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
+        defaultValue={defaultValue}
         className="mt-1 w-full rounded-xl border border-line px-3 py-2"
       />
     </label>

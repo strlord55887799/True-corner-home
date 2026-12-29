@@ -17,7 +17,7 @@ export default function ShippingPage() {
         </p>
         <p>
           If something arrives damaged or incorrect, contact the shop within 7 days with your order number and a photo.
-          Dan will replace the item or refund it.
+          The shop will replace the item or refund it.
         </p>
         <p>
           Unused items in original condition can be returned within 30 days of delivery. Buyer pays return shipping
@@ -25,7 +25,7 @@ export default function ShippingPage() {
           after the return is received.
         </p>
         <p className="text-sm text-muted">
-          This is starter policy copy. Dan can update the timing, rates, and return window as the shop settles in.
+          Timing, rates, and the return window may be updated as the shop settles in.
         </p>
       </div>
     </div>

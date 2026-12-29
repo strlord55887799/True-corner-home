@@ -6,7 +6,7 @@ import { useCart } from "./CartProvider";
 
 const links = [
   { href: "/shop", label: "Shop" },
-  { href: "/about", label: "About Dan" },
+  { href: "/about", label: "About" },
   { href: "/tips", label: "Builder Tips" },
   { href: "/contact", label: "Contact" },
 ];

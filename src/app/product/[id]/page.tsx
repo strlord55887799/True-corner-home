@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <p className="mt-3 text-2xl">{money(product.price)}</p>
         {product.placeholder ? (
           <p className="mt-3 inline-block rounded-full bg-paper px-3 py-1 text-sm text-muted">
-            Placeholder item — Dan can edit this listing
+            Placeholder item
           </p>
         ) : null}
         <p className="mt-4 text-muted">{product.description}</p>

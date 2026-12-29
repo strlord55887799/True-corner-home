@@ -29,8 +29,6 @@ export type Bundle = {
 export type StoreSettings = {
   name: string;
   tagline: string;
-  owner: string;
-  business: string;
   location: string;
   shippingFlatRate: number;
   freeShippingOver: number;

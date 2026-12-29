@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     default: "True Corner Home",
     template: "%s · True Corner Home",
   },
-  description: "Practical home fixes picked by a 20-year home builder. Small organization products and simple DIY supplies from Cedar Lake, Indiana.",
+  description: "Practical home fixes from True Corner Home. Small organization products and simple DIY supplies.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

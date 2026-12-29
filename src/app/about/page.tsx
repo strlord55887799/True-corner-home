@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { store } from "@/lib/catalog";
 
-export const metadata = { title: "About Dan" };
+export const metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
@@ -10,10 +10,10 @@ export default function AboutPage() {
       <div className="grid gap-8 md:grid-cols-2 md:items-center">
         <div>
           <p className="text-sm uppercase tracking-[0.16em] text-clay">About</p>
-          <h1 className="mt-2 font-serif text-4xl text-forest">Dan Mitchell, home builder</h1>
+          <h1 className="mt-2 font-serif text-4xl text-forest">About True Corner Home</h1>
           <p className="mt-4 text-lg text-muted">
-            Dan owns {store.business} in {store.location}. After 20 years of building and fixing houses, he started
-            True Corner Home to sell the small products that make everyday home jobs simpler.
+            {store.name} sells a small set of practical products for everyday home jobs, from hanging pictures to
+            keeping floors, drawers, and cleaning tools in order.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">
@@ -28,29 +28,28 @@ export default function AboutPage() {
       </div>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         <article className="rounded-2xl border border-line bg-paper p-5">
-          <h2 className="font-serif text-2xl">Picked from the jobsite</h2>
+          <h2 className="font-serif text-2xl">Useful on purpose</h2>
           <p className="mt-2 text-sm text-muted">
-            The catalog stays small on purpose. Each piece is something Dan would hand a homeowner for a picture wall,
-            a sticky drawer, or a floor that needs protecting.
+            The catalog stays focused. Each piece is meant for a real household job, such as a picture wall, a sticky
+            drawer, or a floor that needs protecting.
           </p>
         </article>
         <article className="rounded-2xl border border-line bg-paper p-5">
-          <h2 className="font-serif text-2xl">Wholesale, then retail</h2>
+          <h2 className="font-serif text-2xl">Straightforward prices</h2>
           <p className="mt-2 text-sm text-muted">
-            Dan buys practical goods wholesale, mostly from Eros Wholesale, and resells them at a fair retail price.
+            Every listing shows the retail price up front, with shipping calculated at checkout.
           </p>
         </article>
         <article className="rounded-2xl border border-line bg-paper p-5">
-          <h2 className="font-serif text-2xl">Straight answers</h2>
+          <h2 className="font-serif text-2xl">Clear listings</h2>
           <p className="mt-2 text-sm text-muted">
-            The shop lists the real inventory Dan is ready to sell. Names, prices, and stock stay in the product file
-            so the catalog can be updated without rewriting the store.
+            Product pages show the name, price, and details for the item you are buying.
           </p>
         </article>
       </div>
       <p className="mt-8">
         <Link href="/contact" className="text-forest underline">
-          Ask Dan a question
+          Ask a question
         </Link>
       </p>
     </div>

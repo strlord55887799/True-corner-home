@@ -31,7 +31,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
         <p className="mt-3 text-2xl">{money(bundle.price)}</p>
         {bundle.placeholder ? (
           <p className="mt-3 inline-block rounded-full bg-paper px-3 py-1 text-sm text-muted">
-            Placeholder bundle — Dan can edit this listing
+            Placeholder bundle
           </p>
         ) : null}
         <p className="mt-4 text-muted">{bundle.description}</p>

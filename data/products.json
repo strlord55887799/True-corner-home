@@ -1,9 +1,7 @@
 {
   "store": {
     "name": "True Corner Home",
-    "tagline": "Practical home fixes picked by a 20-year home builder",
-    "owner": "Dan Mitchell",
-    "business": "Mitchell Builders LLC",
+    "tagline": "Practical home fixes for everyday rooms",
     "location": "Cedar Lake, Indiana",
     "shippingFlatRate": 5.99,
     "freeShippingOver": 45
@@ -87,6 +85,606 @@
         "Holds three long-handled tools",
         "Wall-mounted",
         "Keeps the floor clear"
+      ]
+    },
+    {
+      "id": "ever-spring-20-oz-glass-foaming-dish-soap-dispenser",
+      "name": "Ever Spring 20 Oz Glass Foaming Dish Soap Dispenser",
+      "price": 13.99,
+      "description": "Ever Spring 20 Oz Glass Foaming Dish Soap Dispenser.",
+      "category": "Kitchen",
+      "image": "/products/ever-spring-20-oz-glass-foaming-dish-soap-dispenser.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Ever Spring 20 Oz Glass Foaming Dish Soap Dispenser",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "magic-static-duster",
+      "name": "Magic Static Duster",
+      "price": 3.99,
+      "description": "Magic Static Duster.",
+      "category": "Cleaning",
+      "image": "/products/magic-static-duster.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Magic Static Duster",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "ever-spring-10-oz-glass-liquid-hand-soap-dispenser",
+      "name": "Ever Spring 10 Oz Glass Liquid Hand Soap Dispenser",
+      "price": 11.99,
+      "description": "Ever Spring 10 Oz Glass Liquid Hand Soap Dispenser.",
+      "category": "Kitchen",
+      "image": "/products/ever-spring-10-oz-glass-liquid-hand-soap-dispenser.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Ever Spring 10 Oz Glass Liquid Hand Soap Dispenser",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "telescopic-colorful-duster",
+      "name": "Telescopic Colorful Duster",
+      "price": 5.99,
+      "description": "Telescopic Colorful Duster.",
+      "category": "Cleaning",
+      "image": "/products/telescopic-colorful-duster.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Telescopic Colorful Duster",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "laundry-detergent-16-9oz-powder-tropical-passion-xtra",
+      "name": "Laundry Detergent 16.9oz Powder Tropical Passion Xtra",
+      "price": 3.99,
+      "description": "Laundry Detergent 16.9oz Powder Tropical Passion Xtra.",
+      "category": "Laundry",
+      "image": "/products/laundry-detergent-16-9oz-powder-tropical-passion-xtra.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Laundry Detergent 16.9oz Powder Tropical Passion Xtra",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "twist-floor-mop",
+      "name": "Twist Floor Mop",
+      "price": 23.99,
+      "description": "Twist Floor Mop.",
+      "category": "Cleaning",
+      "image": "/products/twist-floor-mop.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Twist Floor Mop",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "laundry-detergent-16-9oz-powder-plus-odor-blaster-spring-blast-xtra",
+      "name": "Laundry Detergent 16.9oz Powder Plus Odor Blaster Spring Blast Xtra",
+      "price": 3.99,
+      "description": "Laundry Detergent 16.9oz Powder Plus Odor Blaster Spring Blast Xtra.",
+      "category": "Laundry",
+      "image": "/products/laundry-detergent-16-9oz-powder-plus-odor-blaster-spring-blast-xtra.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Laundry Detergent 16.9oz Powder Plus Odor Blaster Spring Blast Xtra",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "super-absorbent-twist-floor-mop",
+      "name": "Super Absorbent Twist Floor Mop",
+      "price": 19.99,
+      "description": "Super Absorbent Twist Floor Mop.",
+      "category": "Cleaning",
+      "image": "/products/super-absorbent-twist-floor-mop.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Super Absorbent Twist Floor Mop",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "air-freshener-7-8oz-solid-adjustable-wizard-freshly-picked-lavender",
+      "name": "Air Freshener 7.8oz Solid Adjustable Wizard Freshly Picked Lavender",
+      "price": 3.99,
+      "description": "Air Freshener 7.8oz Solid Adjustable Wizard Freshly Picked Lavender.",
+      "category": "Cleaning",
+      "image": "/products/air-freshener-7-8oz-solid-adjustable-wizard-freshly-picked-lavender.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Air Freshener 7.8oz Solid Adjustable Wizard Freshly Picked Lavender",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "fly-swatter-with-grip-handle",
+      "name": "Fly Swatter With Grip Handle",
+      "price": 5.99,
+      "description": "Fly Swatter With Grip Handle.",
+      "category": "Cleaning",
+      "image": "/products/fly-swatter-with-grip-handle.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Fly Swatter With Grip Handle",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "cleaning-track-brush-8in-cleans-sliding-doors-window-etc-cleaning-tcd",
+      "name": "Cleaning Track Brush 8in Cleans Sliding Doors/window/etc Cleaning Tcd",
+      "price": 3.99,
+      "description": "Cleaning Track Brush 8in Cleans Sliding Doors/window/etc Cleaning Tcd.",
+      "category": "Storage",
+      "image": "/products/cleaning-track-brush-8in-cleans-sliding-doors-window-etc-cleaning-tcd.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Cleaning Track Brush 8in Cleans Sliding Doors/window/etc Cleaning Tcd",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "air-freshener-beads-9oz-morning-mist-wizard",
+      "name": "Air Freshener Beads 9oz Morning Mist Wizard",
+      "price": 3.99,
+      "description": "Air Freshener Beads 9oz Morning Mist Wizard.",
+      "category": "Cleaning",
+      "image": "/products/air-freshener-beads-9oz-morning-mist-wizard.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Air Freshener Beads 9oz Morning Mist Wizard",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "multi-colored-plastic-clothespins",
+      "name": "Multi-colored Plastic Clothespins",
+      "price": 4.99,
+      "description": "Multi-colored Plastic Clothespins.",
+      "category": "Laundry",
+      "image": "/products/multi-colored-plastic-clothespins.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Multi-colored Plastic Clothespins",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "air-freshener-7-8oz-solid-adjustable-wizard-morning-mist",
+      "name": "Air Freshener 7.8oz Solid Adjustable Wizard Morning Mist",
+      "price": 3.99,
+      "description": "Air Freshener 7.8oz Solid Adjustable Wizard Morning Mist.",
+      "category": "Cleaning",
+      "image": "/products/air-freshener-7-8oz-solid-adjustable-wizard-morning-mist.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Air Freshener 7.8oz Solid Adjustable Wizard Morning Mist",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "scouring-pads-3ct-copper-scrubbers-powerhouse",
+      "name": "Scouring Pads 3ct Copper Scrubbers Powerhouse",
+      "price": 3.99,
+      "description": "Scouring Pads 3ct Copper Scrubbers Powerhouse.",
+      "category": "Cleaning",
+      "image": "/products/scouring-pads-3ct-copper-scrubbers-powerhouse.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Scouring Pads 3ct Copper Scrubbers Powerhouse",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "steel-wool-pads",
+      "name": "Steel Wool Pads",
+      "price": 4.99,
+      "description": "Steel Wool Pads.",
+      "category": "Cleaning",
+      "image": "/products/steel-wool-pads.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Steel Wool Pads",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "furniture-touch-up-markers-set",
+      "name": "Furniture Touch-up Markers Set",
+      "price": 10.99,
+      "description": "Furniture Touch-up Markers Set.",
+      "category": "Cleaning",
+      "image": "/products/furniture-touch-up-markers-set.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Furniture Touch-up Markers Set",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "paper-towels-70-sheets-2ply-royalty-premier",
+      "name": "Paper Towels 70 Sheets 2ply Royalty Premier",
+      "price": 3.99,
+      "description": "Paper Towels 70 Sheets 2ply Royalty Premier.",
+      "category": "Cleaning",
+      "image": "/products/paper-towels-70-sheets-2ply-royalty-premier.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Paper Towels 70 Sheets 2ply Royalty Premier",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "broom-dustpan-with-handle-set",
+      "name": "Broom & Dustpan With Handle Set",
+      "price": 9.99,
+      "description": "Broom & Dustpan With Handle Set.",
+      "category": "Cleaning",
+      "image": "/products/broom-dustpan-with-handle-set.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Broom & Dustpan With Handle Set",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "soap-pads-10ct-steel-wool-heavy-duty-xtra-boxed",
+      "name": "Soap Pads 10ct Steel Wool Heavy Duty Xtra Boxed",
+      "price": 3.99,
+      "description": "Soap Pads 10ct Steel Wool Heavy Duty Xtra Boxed.",
+      "category": "Cleaning",
+      "image": "/products/soap-pads-10ct-steel-wool-heavy-duty-xtra-boxed.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Soap Pads 10ct Steel Wool Heavy Duty Xtra Boxed",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card",
+      "name": "Microfiber Cleaning Cloths 5pk 15x11in Multipurpose Washable Reusable Jhook/ Wrap Card",
+      "price": 5.99,
+      "description": "Microfiber Cleaning Cloths 5pk 15x11in Multipurpose Washable Reusable Jhook/ Wrap Card.",
+      "category": "Cleaning",
+      "image": "/products/microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Microfiber Cleaning Cloths 5pk 15x11in Multipurpose Washable Reusable Jhook/ Wrap Card",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "toilet-cleaning-gel-kit-1-34oz-ocean-fresh-1-dispenser-12gel-stamps-powerhouse",
+      "name": "Toilet Cleaning Gel Kit 1.34oz Ocean Fresh 1 Dispenser & 12gel Stamps Powerhouse",
+      "price": 3.99,
+      "description": "Toilet Cleaning Gel Kit 1.34oz Ocean Fresh 1 Dispenser & 12gel Stamps Powerhouse.",
+      "category": "Cleaning",
+      "image": "/products/toilet-cleaning-gel-kit-1-34oz-ocean-fresh-1-dispenser-12gel-stamps-powerhouse.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Toilet Cleaning Gel Kit 1.34oz Ocean Fresh 1 Dispenser & 12gel Stamps Powerhouse",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "scrubber-pads-3pk-silver-gold-cleaning-opp-color-bag-3-5-x-5in-sponge-size",
+      "name": "Scrubber Pads 3pk Silver/gold Cleaning Opp Color Bag 3.5 X 5in Sponge Size",
+      "price": 1.99,
+      "description": "Scrubber Pads 3pk Silver/gold Cleaning Opp Color Bag 3.5 X 5in Sponge Size.",
+      "category": "Cleaning",
+      "image": "/products/scrubber-pads-3pk-silver-gold-cleaning-opp-color-bag-3-5-x-5in-sponge-size.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Scrubber Pads 3pk Silver/gold Cleaning Opp Color Bag 3.5 X 5in Sponge Size",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "clothespins-wooden-24ct-7-coil-spring-2-785in-l-cleaning-pbh",
+      "name": "Clothespins Wooden 24ct 7-coil Spring 2.785in L Cleaning Pbh",
+      "price": 2.99,
+      "description": "Clothespins Wooden 24ct 7-coil Spring 2.785in L Cleaning Pbh.",
+      "category": "Laundry",
+      "image": "/products/clothespins-wooden-24ct-7-coil-spring-2-785in-l-cleaning-pbh.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Clothespins Wooden 24ct 7-coil Spring 2.785in L Cleaning Pbh",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "small-round-storage-basket",
+      "name": "Small Round Storage Basket",
+      "price": 1.99,
+      "description": "Small Round Storage Basket.",
+      "category": "Storage",
+      "image": "/products/small-round-storage-basket.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Small Round Storage Basket",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "30-gallon-premium-heavy-weight-plastic-trash-bags-8-pack",
+      "name": "30-Gallon Premium Heavy Weight Plastic Trash Bags - 8-Pack",
+      "price": 6.99,
+      "description": "30-Gallon Premium Heavy Weight Plastic Trash Bags - 8-Pack.",
+      "category": "Kitchen",
+      "image": "/products/30-gallon-premium-heavy-weight-plastic-trash-bags-8-pack.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "30-Gallon Premium Heavy Weight Plastic Trash Bags - 8-Pack",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "13-gallon-tall-kitchen-drawstring-trash-bags-14-packs-nicole-home-collection",
+      "name": "13 Gallon Tall Kitchen Drawstring Trash Bags 14-Packs - Nicole Home Collection",
+      "price": 6.99,
+      "description": "13 Gallon Tall Kitchen Drawstring Trash Bags 14-Packs - Nicole Home Collection.",
+      "category": "Kitchen",
+      "image": "/products/13-gallon-tall-kitchen-drawstring-trash-bags-14-packs-nicole-home-collection.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "13 Gallon Tall Kitchen Drawstring Trash Bags 14-Packs - Nicole Home Collection",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "3-pack-multi-color-all-purpose-scrub-sponges-set",
+      "name": "3 Pack Multi-color All-purpose Scrub Sponges Set",
+      "price": 4.99,
+      "description": "3 Pack Multi-color All-purpose Scrub Sponges Set.",
+      "category": "Cleaning",
+      "image": "/products/3-pack-multi-color-all-purpose-scrub-sponges-set.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "3 Pack Multi-color All-purpose Scrub Sponges Set",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "faux-fur-collapsible-storage-ottoman-cube",
+      "name": "Faux Fur Collapsible Storage Ottoman Cube",
+      "price": 35.99,
+      "description": "Faux Fur Collapsible Storage Ottoman Cube.",
+      "category": "Storage",
+      "image": "/products/faux-fur-collapsible-storage-ottoman-cube.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Faux Fur Collapsible Storage Ottoman Cube",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "collapsible-bucket-and-squeegee-cleaning-set",
+      "name": "Collapsible Bucket And Squeegee Cleaning Set",
+      "price": 30.99,
+      "description": "Collapsible Bucket And Squeegee Cleaning Set.",
+      "category": "Cleaning",
+      "image": "/products/collapsible-bucket-and-squeegee-cleaning-set.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Collapsible Bucket And Squeegee Cleaning Set",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "rolling-laundry-hamper-with-wheels",
+      "name": "Rolling Laundry Hamper With Wheels",
+      "price": 31.99,
+      "description": "Rolling Laundry Hamper With Wheels.",
+      "category": "Storage",
+      "image": "/products/rolling-laundry-hamper-with-wheels.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Rolling Laundry Hamper With Wheels",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "telescopic-window-squeegee-and-sponge-with-long-handle",
+      "name": "Telescopic Window Squeegee And Sponge With Long Handle",
+      "price": 16.99,
+      "description": "Telescopic Window Squeegee And Sponge With Long Handle.",
+      "category": "Cleaning",
+      "image": "/products/telescopic-window-squeegee-and-sponge-with-long-handle.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Telescopic Window Squeegee And Sponge With Long Handle",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "2-tier-wooden-kitchen-storage-rack-counter-organizer",
+      "name": "2 Tier Wooden Kitchen Storage Rack Counter Organizer",
+      "price": 37.99,
+      "description": "2 Tier Wooden Kitchen Storage Rack Counter Organizer.",
+      "category": "Kitchen",
+      "image": "/products/2-tier-wooden-kitchen-storage-rack-counter-organizer.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "2 Tier Wooden Kitchen Storage Rack Counter Organizer",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "2-tier-kitchen-storage-rack-shelf-counter-organizer",
+      "name": "2 Tier Kitchen Storage Rack Shelf Counter Organizer",
+      "price": 35.99,
+      "description": "2 Tier Kitchen Storage Rack Shelf Counter Organizer.",
+      "category": "Kitchen",
+      "image": "/products/2-tier-kitchen-storage-rack-shelf-counter-organizer.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "2 Tier Kitchen Storage Rack Shelf Counter Organizer",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "9-85-x-9-three-tier-bamboo-corner-dish-rack",
+      "name": "9.85\" X 9\" Three-tier Bamboo Corner Dish Rack",
+      "price": 28.99,
+      "description": "9.85\" X 9\" Three-tier Bamboo Corner Dish Rack.",
+      "category": "Kitchen",
+      "image": "/products/9-85-x-9-three-tier-bamboo-corner-dish-rack.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "9.85\" X 9\" Three-tier Bamboo Corner Dish Rack",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves",
+      "name": "Freestanding Entryway Coat Rack Organizer With Shoe Storage Shelves",
+      "price": 28.99,
+      "description": "Freestanding Entryway Coat Rack Organizer With Shoe Storage Shelves.",
+      "category": "Storage",
+      "image": "/products/freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Freestanding Entryway Coat Rack Organizer With Shoe Storage Shelves",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "long-handle-smooth-soft-bristle-sweeper-broom-with-protective-edge",
+      "name": "Long Handle Smooth Soft Bristle Sweeper Broom With Protective Edge",
+      "price": 18.99,
+      "description": "Long Handle Smooth Soft Bristle Sweeper Broom With Protective Edge.",
+      "category": "Cleaning",
+      "image": "/products/long-handle-smooth-soft-bristle-sweeper-broom-with-protective-edge.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Long Handle Smooth Soft Bristle Sweeper Broom With Protective Edge",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "space-saving-hanging-hair-dryer-holder",
+      "name": "Space Saving Hanging Hair Dryer Holder",
+      "price": 6.99,
+      "description": "Space Saving Hanging Hair Dryer Holder.",
+      "category": "Cleaning",
+      "image": "/products/space-saving-hanging-hair-dryer-holder.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Space Saving Hanging Hair Dryer Holder",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "three-tier-9-pair-shoe-organizing-rack",
+      "name": "Three-tier 9 Pair Shoe Organizing Rack",
+      "price": 18.99,
+      "description": "Three-tier 9 Pair Shoe Organizing Rack.",
+      "category": "Storage",
+      "image": "/products/three-tier-9-pair-shoe-organizing-rack.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "Three-tier 9 Pair Shoe Organizing Rack",
+        "Sold as one retail unit"
+      ]
+    },
+    {
+      "id": "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
+      "name": "25\" X 14.5\" Black Metal Hanging Jewelry And Accessory Organizer",
+      "price": 9.99,
+      "description": "25\" X 14.5\" Black Metal Hanging Jewelry And Accessory Organizer.",
+      "category": "Storage",
+      "image": "/products/25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer.jpg",
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "details": [
+        "25\" X 14.5\" Black Metal Hanging Jewelry And Accessory Organizer",
+        "Sold as one retail unit"
       ]
     }
   ],

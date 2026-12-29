@@ -21,7 +21,7 @@ export function ProductCard({ item }: { item: Product | Bundle }) {
           <p className="shrink-0 font-medium">{money(item.price)}</p>
         </div>
         {item.placeholder ? (
-          <p className="rounded-full bg-cream px-2 py-1 text-xs text-muted">Placeholder — Dan can edit</p>
+          <p className="rounded-full bg-cream px-2 py-1 text-xs text-muted">Placeholder</p>
         ) : null}
         <p className="line-clamp-3 text-sm text-muted">{item.description}</p>
         <div className="mt-auto flex items-center gap-2">

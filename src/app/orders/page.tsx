@@ -3,6 +3,7 @@ import { listOrders } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 import { sql } from "@/lib/db";
 import { getOwner } from "@/lib/owner";
+import { getSupplier } from "@/lib/supplier";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Orders", robots: { index: false, follow: false } };
@@ -57,13 +58,19 @@ export default async function OrdersPage() {
                 {order.shipping_line1}
                 {order.shipping_line2 ? `, ${order.shipping_line2}` : ""}, {order.shipping_city}, {order.shipping_state}{" "}
                 {order.shipping_postal}
+                {order.shipping_country ? `, ${order.shipping_country}` : ""}
+                {order.customer_phone ? ` · ${order.customer_phone}` : ""}
               </p>
               <ul className="mt-3 space-y-1 text-sm">
-                {order.items.map((item) => (
-                  <li key={`${order.id}-${item.id}`}>
-                    {item.name} × {item.quantity}
-                  </li>
-                ))}
+                {order.items.map((item) => {
+                  const supplier = getSupplier(item.id);
+                  return (
+                    <li key={`${order.id}-${item.id}`}>
+                      {item.name} × {item.quantity}
+                      {supplier ? ` · ${supplier.itemNumber}` : ""}
+                    </li>
+                  );
+                })}
               </ul>
               {order.notes ? <p className="mt-2 text-sm">Notes: {order.notes}</p> : null}
               <p className="mt-2 text-xs text-muted">{order.id}</p>
