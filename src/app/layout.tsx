@@ -24,9 +24,11 @@ const sourceSans = Source_Sans_3({
 export const dynamic = "force-dynamic";
 
 const home = pageMetadata({
-  title: "True Corner Home",
-  description: "Practical home fixes from True Corner Home. Small organization products and simple DIY supplies.",
+  title: "Affordable Home Goods & Decor | True Corner Home",
+  description:
+    "Shop affordable home goods online: kitchen gadgets, home decor, storage, cleaning supplies and hardware. Free shipping on orders over $45.",
   path: "/",
+  absoluteTitle: true,
 });
 
 export const metadata: Metadata = {
@@ -46,6 +48,32 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <head>
         <meta name="google-site-verification" content="AQprABNa6WtdGJczKdEMB7PioxKTRoPc7GPEv67qZes" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: SITE_NAME,
+                  url: siteUrl(),
+                  logo: `${siteUrl()}/og.jpg`,
+                },
+                {
+                  "@type": "WebSite",
+                  name: SITE_NAME,
+                  url: siteUrl(),
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: `${siteUrl()}/shop?q={search_term_string}`,
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
       </head>
       <body className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
         <GoogleTags />

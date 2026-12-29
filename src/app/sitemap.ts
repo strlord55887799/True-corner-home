@@ -1,15 +1,24 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/lib/articles";
+import { categoryPages } from "@/lib/category-seo";
 import { bundles, products } from "@/lib/catalog";
+import { guides } from "@/lib/guides";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const pages = ["/", "/shop", "/about", "/contact", "/shipping", "/returns", "/privacy", "/tips"].map((path) => ({
+  const pages = ["/", "/shop", "/guides", "/about", "/contact", "/shipping", "/returns", "/privacy", "/tips"].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "weekly" as const,
     priority: path === "/" ? 1 : 0.7,
   }));
+  const categoryEntries = categoryPages
+    .filter((page) => page.path !== "/shop")
+    .map((page) => ({
+      url: `${base}${page.path}`,
+      changeFrequency: "weekly" as const,
+      priority: page.subcategory ? 0.7 : 0.9,
+    }));
   const productPages = products.map((product) => ({
     url: `${base}/product/${product.id}`,
     changeFrequency: "weekly" as const,
@@ -25,5 +34,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
-  return [...pages, ...productPages, ...bundlePages, ...tipPages];
+  const guidePages = guides.map((guide) => ({
+    url: `${base}/guides/${guide.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+  return [...pages, ...categoryEntries, ...productPages, ...bundlePages, ...tipPages, ...guidePages];
 }

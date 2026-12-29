@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { TrustBadges } from "@/components/TrustBadges";
 import { bundleItemTotal, bundles, getBundle, getProduct, money } from "@/lib/catalog";
-import { pageMetadata } from "@/lib/site";
+import { SITE_NAME, absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return bundles.map((bundle) => ({ id: bundle.id }));
@@ -29,9 +29,46 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   const included = bundle.productIds.map((productId) => getProduct(productId)).filter(Boolean);
   const separateTotal = bundleItemTotal(bundle.productIds);
   const savings = Math.round((separateTotal - bundle.price) * 100) / 100;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: bundle.name,
+    image: absoluteUrl(bundle.image),
+    description: bundle.description,
+    sku: bundle.id,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: bundle.price.toFixed(2),
+      availability: bundle.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: absoluteUrl(`/bundle/${bundle.id}`),
+    },
+  };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${siteUrl()}/shop` },
+      { "@type": "ListItem", position: 2, name: "Bundles", item: `${siteUrl()}/shop/bundles` },
+      { "@type": "ListItem", position: 3, name: bundle.name, item: absoluteUrl(`/bundle/${bundle.id}`) },
+    ],
+  };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2">
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
+        <Link href="/shop" className="text-forest underline">
+          Shop
+        </Link>
+        {" › "}
+        <Link href="/shop/bundles" className="text-forest underline">
+          Bundles
+        </Link>
+      </nav>
+      <div className="grid gap-8 md:grid-cols-2">
       <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-paper">
         <Image src={bundle.image} alt={bundle.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" priority />
       </div>
@@ -61,6 +98,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
           <AddToCartButton id={bundle.id} inStock={bundle.inStock} />
         </div>
         <TrustBadges />
+      </div>
       </div>
     </div>
   );

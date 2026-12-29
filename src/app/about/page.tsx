@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "About",
-  description: "About True Corner Home, a small shop for practical household products.",
+  description: "About True Corner Home, an online shop for affordable kitchen, bath, storage, cleaning, decor, and household goods.",
   path: "/about",
 });
 
@@ -18,8 +18,8 @@ export default function AboutPage() {
           <p className="text-sm uppercase tracking-[0.16em] text-clay">About</p>
           <h1 className="mt-2 font-serif text-4xl text-forest">About True Corner Home</h1>
           <p className="mt-4 text-lg text-muted">
-            {store.name} sells a small set of practical products for everyday home jobs, from hanging pictures to
-            keeping floors, drawers, and cleaning tools in order.
+            {store.name} sells affordable home goods for everyday rooms, including kitchen and dining, bath, storage,
+            cleaning, hardware, lighting, outdoor, and seasonal items.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">
