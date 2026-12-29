@@ -1,5 +1,18 @@
 const FALLBACK_SITE_URL = "https://true-corner-home.apps.grok.bot";
 export const SITE_NAME = "True Corner Home";
+export const SUPPORT_EMAIL = "support@truecornerhome.com";
+
+export function supportEmail(): string {
+  return process.env.SUPPORT_EMAIL?.trim() || SUPPORT_EMAIL;
+}
+
+export function metaDescription(text: string, limit = 155): string {
+  const value = text.trim();
+  if (value.length <= limit) return value;
+  const sliced = value.slice(0, limit - 1);
+  const breakAt = Math.max(sliced.lastIndexOf(" "), sliced.lastIndexOf("."));
+  return `${(breakAt > 80 ? sliced.slice(0, breakAt) : sliced).trim()}…`;
+}
 
 export function siteUrl(): string {
   const value = process.env.SITE_URL?.trim().replace(/\/$/, "") ?? "";

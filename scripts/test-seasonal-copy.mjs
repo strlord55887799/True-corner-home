@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { discountHint, holidayNoteActive, homeMeta, offerBanner } from "../src/lib/seasonal-copy.ts";
+import { BUNDLE_BANNER, discountHint, holidayNoteActive, homeMeta, offerBanner } from "../src/lib/seasonal-copy.ts";
 
 const december = new Date("2026-12-29T18:00:00Z");
 const january = new Date("2027-01-15T18:00:00Z");
@@ -12,5 +12,6 @@ assert.match(discountHint(january), /after discounts/);
 assert.match(homeMeta(january).description, /JAN10/);
 assert.equal(holidayNoteActive(december), true);
 assert.equal(holidayNoteActive(new Date("2027-01-01T06:00:00Z")), false);
+assert.equal(BUNDLE_BANNER, "New year, tidy home. Shop bundles from $45.99 with free shipping.");
 
 console.log("seasonal copy tests passed");

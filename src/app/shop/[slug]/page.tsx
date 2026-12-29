@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { PaginationLinks } from "@/components/PaginationLinks";
 import { ShopCatalog } from "@/components/ShopCatalog";
@@ -44,6 +45,7 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  await connection();
   const { slug } = await params;
   const page = categoryFromSlug(slug);
   if (!page || !page.category) notFound();

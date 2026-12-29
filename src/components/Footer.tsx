@@ -3,6 +3,7 @@ import { FooterSignup } from "@/components/FooterSignup";
 import { SocialLinks } from "@/components/SocialLinks";
 import { categoryPages } from "@/lib/category-seo";
 import { store } from "@/lib/catalog";
+import { supportEmail } from "@/lib/site";
 
 export function Footer() {
   const categories = categoryPages.filter((page) => page.category && !page.subcategory);
@@ -14,6 +15,11 @@ export function Footer() {
         <div>
           <p className="font-serif text-2xl">True Corner Home</p>
           <p className="mt-2 text-sm text-paper/80">{store.tagline}</p>
+          <p className="mt-3 text-sm text-paper/80">
+            <a href={`mailto:${supportEmail()}`} className="underline">
+              {supportEmail()}
+            </a>
+          </p>
           <SocialLinks />
         </div>
         <div className="text-sm">

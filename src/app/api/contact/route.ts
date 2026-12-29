@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
+import { sendShopEmail } from "@/lib/mail";
 import { allowRequest } from "@/lib/rate-limit";
+import { supportEmail } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +25,22 @@ export async function POST(request: Request) {
     if (!EMAIL.test(email) || email.length > 120) throw new Error("Enter a valid email.");
     if (message.length < 8 || message.length > 2000) throw new Error("Enter a short message.");
 
+    const id = `msg_${randomUUID()}`;
     await sql(
       "insert into contact_messages (id, name, email, message) values ($1, $2, $3, $4)",
-      [`msg_${randomUUID()}`, name, email, message],
+      [id, name, email, message],
     );
+    try {
+      await sendShopEmail({
+        to: supportEmail(),
+        replyTo: email,
+        subject: `True Corner Home contact: ${name}`,
+        text: [`Name: ${name}`, `Email: ${email}`, "", message].join("\n"),
+        idempotencyKey: id,
+      });
+    } catch (error) {
+      console.error("Contact notification failed:", error instanceof Error ? error.message : error);
+    }
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not send the message.";

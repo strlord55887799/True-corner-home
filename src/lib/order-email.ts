@@ -3,6 +3,7 @@ import { getSuppliers, type SupplierRecord } from "./supplier";
 import { sql } from "./db";
 import type { OrderRecord } from "./checkout";
 import { socialEmailLines } from "./social";
+import { supportEmail } from "./site";
 
 const OWNER_EMAIL = "danmitchell085@gmail.com";
 function mailFrom(): string {
@@ -140,6 +141,7 @@ export async function notifyCustomerOfPaidOrder(order: OrderRecord): Promise<voi
       body: JSON.stringify({
         from: mailFrom(),
         to: [order.customer_email],
+        reply_to: supportEmail(),
         subject: `Your True Corner Home order ${order.id}`,
         text: customerOrderEmailBody(order),
       }),

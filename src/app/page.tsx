@@ -5,16 +5,10 @@ import { ProductCard } from "@/components/ProductCard";
 import { articles } from "@/lib/articles";
 import { categoryPages } from "@/lib/category-seo";
 import { featuredBundles, getProduct } from "@/lib/catalog";
+import { homepageHeroIds } from "@/lib/hero-copy";
 import { guides } from "@/lib/guides";
 import { HOME_OG_ALT, HOME_OG_TITLE, homeHeroSupport, homeMeta } from "@/lib/seasonal-copy";
 import { pageMetadata } from "@/lib/site";
-
-const ORGANIZING_IDS = [
-  "foldable-bamboo-storage-box-with-handles-and-lid",
-  "three-tier-9-pair-shoe-organizing-rack",
-  "mop-broom-organizer",
-  "microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card",
-];
 
 export async function generateMetadata() {
   await connection();
@@ -33,7 +27,7 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   await connection();
-  const products = ORGANIZING_IDS.map((id) => getProduct(id)).filter((product) => product?.inStock);
+  const products = homepageHeroIds.map((id) => getProduct(id)).filter((product) => product?.inStock);
   const bundles = featuredBundles();
 
   return (
@@ -81,8 +75,8 @@ export default async function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-6">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-serif text-3xl text-forest">New Year organizing finds</h2>
-            <p className="mt-1 text-muted">In-stock storage and cleaning pieces for a simpler room.</p>
+            <h2 className="font-serif text-3xl text-forest">Featured</h2>
+            <p className="mt-1 text-muted">Storage, lighting, and everyday pieces for a tidier home.</p>
           </div>
           <Link href="/shop/storage-organization" className="hidden text-sm text-forest underline sm:inline">
             See storage

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleItemTotal, bundles, getBundle, getProduct, money } from "@/lib/catalog";
+import { bundleSavings, bundles, getBundle, getProduct, money } from "@/lib/catalog";
 import { SITE_NAME, absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -29,8 +29,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   const bundle = getBundle(id);
   if (!bundle) notFound();
   const included = bundle.productIds.map((productId) => getProduct(productId)).filter(Boolean);
-  const separateTotal = bundleItemTotal(bundle.productIds);
-  const savings = Math.round((separateTotal - bundle.price) * 100) / 100;
+  const savings = bundleSavings(bundle);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -79,7 +78,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
         <h1 className="mt-2 font-serif text-4xl text-forest">{bundle.name}</h1>
         <p className="mt-3 text-2xl">{money(bundle.price)}</p>
         <p className="mt-1 text-sm text-muted">
-          Bought separately: {money(separateTotal)}. You save {money(savings)}.
+          Save {money(savings)} compared with buying separately. Free shipping included.
         </p>
         <p className="mt-4 text-muted">{bundle.description}</p>
         <div className="mt-5">

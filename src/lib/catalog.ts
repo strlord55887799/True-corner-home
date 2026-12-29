@@ -28,6 +28,8 @@ export type Bundle = {
   featured?: boolean;
   placeholder?: boolean;
   productIds: string[];
+  fixedPrice?: number;
+  listedThrough?: string;
 };
 
 export type StoreSettings = {
@@ -71,8 +73,34 @@ export function bundlePriceFromItems(productIds: string[]): number {
 
 export const bundles = (catalog.bundles as Bundle[]).map((bundle) => ({
   ...bundle,
-  price: bundlePriceFromItems(bundle.productIds),
+  price: bundle.fixedPrice ?? bundlePriceFromItems(bundle.productIds),
 }));
+
+export function bundleListed(bundle: Bundle, now = new Date()): boolean {
+  if (!bundle.listedThrough) return true;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const read = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${read("year")}-${read("month")}-${read("day")}` <= bundle.listedThrough;
+}
+
+export function listedBundles(now = new Date()): Bundle[] {
+  return bundles.filter((bundle) => bundle.inStock && bundleListed(bundle, now));
+}
+
+export function bundleDelivered(price: number): number {
+  return Math.round((price + shippingFor(price)) * 100) / 100;
+}
+
+export function bundleSavings(bundle: Bundle): number {
+  const separate = bundleDelivered(bundleItemTotal(bundle.productIds));
+  const bundled = bundleDelivered(bundle.price);
+  return Math.round((separate - bundled) * 100) / 100;
+}
 
 export function money(amount: number): string {
   return formatMoney(amount);
@@ -110,8 +138,8 @@ export function featuredProducts(): Product[] {
   return products.filter((product) => product.featured && product.inStock);
 }
 
-export function featuredBundles(): Bundle[] {
-  return bundles.filter((bundle) => bundle.featured && bundle.inStock);
+export function featuredBundles(now = new Date()): Bundle[] {
+  return listedBundles(now).filter((bundle) => bundle.featured);
 }
 
 export function searchCatalog(query: string, category: string, subcategory = ""): { products: Product[]; bundles: Bundle[] } {
@@ -126,7 +154,7 @@ export function searchCatalog(query: string, category: string, subcategory = "")
 
   return {
     products: products.filter(matches),
-    bundles: category === "All" || category === "" || category === "Bundles" ? bundles.filter(matches) : [],
+    bundles: category === "All" || category === "" || category === "Bundles" ? listedBundles().filter(matches) : [],
   };
 }
 
@@ -170,7 +198,7 @@ export function relatedProducts(product: Product, limit = 4): Product[] {
 }
 
 export function bundlesForProduct(productId: string): Bundle[] {
-  return bundles.filter((bundle) => bundle.inStock && bundle.productIds.includes(productId));
+  return listedBundles().filter((bundle) => bundle.productIds.includes(productId));
 }
 
 export type CartItemView = {
