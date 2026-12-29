@@ -61,15 +61,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10">
-        <h2 className="font-serif text-3xl text-forest">Bundles</h2>
-        <p className="mt-1 text-muted">A few pieces together, priced as a kit.</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {bundles.map((bundle) => (
-            <ProductCard key={bundle.id} item={bundle} />
-          ))}
-        </div>
-      </section>
+      {bundles.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 py-10">
+          <h2 className="font-serif text-3xl text-forest">Bundles</h2>
+          <p className="mt-1 text-muted">A few pieces together, priced as a kit.</p>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {bundles.map((bundle) => (
+              <ProductCard key={bundle.id} item={bundle} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-6xl px-4 py-6">
         <div className="rounded-3xl border border-line bg-paper p-6 sm:p-8">

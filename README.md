@@ -15,9 +15,9 @@ Each product has:
 - `image`
 - `inStock`
 
-Set `inStock` to `false` to mark an item unavailable. Items with `"placeholder": true` are starter listings Dan can rewrite or delete.
+Set `inStock` to `false` to mark an item unavailable. The live catalog is the five Eros Wholesale products in that file.
 
-Bundles are in the same file under `bundles`. Shipping rates are in `store.shippingFlatRate` and `store.freeShippingOver`.
+Bundles, if any, are in the same file under `bundles`. Shipping rates are in `store.shippingFlatRate` and `store.freeShippingOver`.
 
 Product photos live in `public/products/`. Point `image` at a file such as `/products/tape-measure.jpg`.
 

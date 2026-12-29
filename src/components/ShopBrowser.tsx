@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "./ProductCard";
-import { categories, searchCatalog } from "@/lib/catalog";
+import { bundles, categories, searchCatalog } from "@/lib/catalog";
 import { Suspense } from "react";
 
 function ShopBrowserInner() {
@@ -12,7 +12,7 @@ function ShopBrowserInner() {
   const initialCategory = params.get("category") || "All";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(initialCategory);
-  const options = ["All", ...categories(), "Bundles"];
+  const options = ["All", ...categories(), ...(bundles.length > 0 ? ["Bundles"] : [])];
 
   useEffect(() => {
     setCategory(params.get("category") || "All");
@@ -39,7 +39,7 @@ function ShopBrowserInner() {
         id="shop-search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search hooks, pads, tape..."
+        placeholder="Search pads, tape, organizer..."
         className="mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3"
       />
       <div className="mt-4 flex flex-wrap gap-2">

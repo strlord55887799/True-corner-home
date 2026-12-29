@@ -38,14 +38,13 @@ export default function AboutPage() {
           <h2 className="font-serif text-2xl">Wholesale, then retail</h2>
           <p className="mt-2 text-sm text-muted">
             Dan buys practical goods wholesale, mostly from Eros Wholesale, and resells them at a fair retail price.
-            A few shop items, like the cap, tee, and apron, are branded True Corner Home pieces.
           </p>
         </article>
         <article className="rounded-2xl border border-line bg-paper p-5">
           <h2 className="font-serif text-2xl">Straight answers</h2>
           <p className="mt-2 text-sm text-muted">
-            If a listing is still a placeholder, the shop says so. Dan can edit names, prices, and stock in the product
-            file as the real inventory is confirmed.
+            The shop lists the real inventory Dan is ready to sell. Names, prices, and stock stay in the product file
+            so the catalog can be updated without rewriting the store.
           </p>
         </article>
       </div>
