@@ -5,10 +5,11 @@ import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductCard } from "@/components/ProductCard";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleItemTotal, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
+import { bundleSavings, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
 import { categoryPath } from "@/lib/category-seo";
+import { heroCopy } from "@/lib/hero-copy";
 import { productSeo } from "@/lib/product-seo";
-import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
+import { absoluteUrl, metaDescription, pageMetadata, siteUrl } from "@/lib/site";
 import { HolidayNote } from "@/components/HolidayNote";
 
 export const revalidate = 3600;
@@ -22,13 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = getProduct(id);
   if (!product) return { title: "Product" };
   const seo = productSeo(product.id);
+  const derived = metaDescription(`${product.description} Free shipping on orders of $45+.`);
   return pageMetadata({
     title: seo?.title ?? product.name,
-    description: seo?.description ?? `${product.description} Free shipping on orders of $45+.`,
+    description: seo?.description ?? derived,
     path: `/product/${product.id}`,
     image: product.image,
     ogTitle: product.name,
-    ogDescription: `${product.description} Free shipping on orders of $45+.`,
+    ogDescription: seo?.description ?? derived,
     absoluteTitle: Boolean(seo),
     type: "website",
   });
@@ -40,6 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (!product) notFound();
   const related = relatedProducts(product);
   const productBundles = bundlesForProduct(product.id);
+  const hero = heroCopy[product.id];
   const categoryHref = categoryPath(product.category, product.subcategory);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -117,9 +120,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {product.bestSeller ? (
             <p className="mt-2 inline-block rounded-full bg-forest px-3 py-1 text-xs font-medium text-paper">Best Seller</p>
           ) : null}
-          <h1 className="mt-2 font-serif text-4xl text-forest">{product.name}</h1>
+          <h1 className="mt-2 font-serif text-4xl text-forest">{hero?.headline ?? product.name}</h1>
           <p className="mt-3 text-2xl">{money(product.price)}</p>
-          <p className="mt-4 text-muted">{product.description}</p>
+          {hero ? <p className="mt-4 text-muted">{hero.summary}</p> : null}
+          {hero && hero.summary !== product.description ? <p className="mt-3 text-muted">{product.description}</p> : null}
+          {!hero ? <p className="mt-4 text-muted">{product.description}</p> : null}
           {product.details?.length ? (
             <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
               {product.details.map((detail) => (
@@ -151,8 +156,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 <p className="font-serif text-2xl text-forest">{bundle.name}</p>
                 <p className="mt-2 text-sm text-muted">{bundle.description}</p>
                 <p className="mt-3 text-sm">
-                  Bundle price {money(bundle.price)}. Items separately{" "}
-                  {money(bundleItemTotal(bundle.productIds))}.
+                  Save {money(bundleSavings(bundle))} compared with buying separately. Free shipping included.
                 </p>
               </Link>
             ))}

@@ -1,4 +1,4 @@
-import { bundles, products, store } from "@/lib/catalog";
+import { listedBundles, products, store } from "@/lib/catalog";
 import { feedId } from "@/lib/feed-ids";
 import { SITE_NAME, absoluteUrl, csvEscape, siteUrl } from "@/lib/site";
 
@@ -8,7 +8,7 @@ export function GET() {
   const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand", "identifier_exists", "shipping"];
   const catalogItems = [
     ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
-    ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
+    ...listedBundles().map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
   ];
   const rows = catalogItems.map((product) =>
     [

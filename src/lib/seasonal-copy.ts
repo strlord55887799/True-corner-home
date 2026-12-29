@@ -18,6 +18,8 @@ export function holidayNoteActive(now = new Date()): boolean {
   return chicagoStamp(now) < "2027-01-01 00:00";
 }
 
+export const BUNDLE_BANNER = "New year, tidy home. Shop bundles from $45.99 with free shipping.";
+
 export function offerBanner(now = new Date()): string {
   if (jan10Active(now)) {
     return "New Year savings: Use JAN10 for 10% off through Jan 31. Free shipping on orders of $45+.";

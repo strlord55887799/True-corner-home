@@ -1,3 +1,5 @@
+import { supportEmail } from "./site";
+
 function mailFrom(): string {
   return process.env.RESEND_FROM?.trim() || "onboarding@resend.dev";
 }
@@ -8,6 +10,7 @@ export async function sendShopEmail(options: {
   text: string;
   html?: string;
   idempotencyKey: string;
+  replyTo?: string;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
   if (apiKey === "") {
@@ -25,6 +28,7 @@ export async function sendShopEmail(options: {
       to: [options.to],
       subject: options.subject,
       text: options.text,
+      reply_to: options.replyTo?.trim() || supportEmail(),
       ...(options.html ? { html: options.html } : {}),
     }),
   });

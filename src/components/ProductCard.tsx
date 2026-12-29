@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bundleItemTotal, money, type Bundle, type Product } from "@/lib/catalog";
+import { bundleSavings, money, type Bundle, type Product } from "@/lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function ProductCard({ item, priority = false }: { item: Product | Bundle; priority?: boolean }) {
@@ -33,7 +33,7 @@ export function ProductCard({ item, priority = false }: { item: Product | Bundle
         </div>
         {"productIds" in item ? (
           <p className="text-sm text-muted">
-            Save {money(Math.round((bundleItemTotal(item.productIds) - item.price) * 100) / 100)}
+            Save {money(bundleSavings(item))} compared with buying separately. Free shipping included.
           </p>
         ) : null}
         {item.placeholder ? (

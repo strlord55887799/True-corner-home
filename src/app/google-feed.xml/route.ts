@@ -1,4 +1,4 @@
-import { bundles, products, store } from "@/lib/catalog";
+import { listedBundles, products, store } from "@/lib/catalog";
 import { feedId } from "@/lib/feed-ids";
 import { SITE_NAME, absoluteUrl, googleCategory, siteUrl, xmlEscape } from "@/lib/site";
 
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export function GET() {
   const catalogItems = [
     ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
-    ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
+    ...listedBundles().map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
   ];
   const items = catalogItems
     .map((product) => {

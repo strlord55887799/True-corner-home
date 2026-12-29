@@ -8,7 +8,7 @@ import { GoogleTags } from "@/components/GoogleTags";
 import { Header } from "@/components/Header";
 import { SignupPopup } from "@/components/SignupPopup";
 import { money, store } from "@/lib/catalog";
-import { SITE_NAME, pageMetadata, siteUrl } from "@/lib/site";
+import { SITE_NAME, pageMetadata, siteUrl, supportEmail } from "@/lib/site";
 import { socialSameAs } from "@/lib/social";
 import "./globals.css";
 
@@ -48,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="google-site-verification" content="AQprABNa6WtdGJczKdEMB7PioxKTRoPc7GPEv67qZes" />
         <meta name="p:domain_verify" content="9ed79354cff0b7db154d9202c869311b" />
+        <meta name="trustpilot-one-time-domain-verification-id" content="0557b17b-5ef1-4c0e-8184-e02d55584579" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -60,6 +61,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   url: siteUrl(),
                   logo: `${siteUrl()}/og.jpg`,
                   sameAs: socialSameAs(),
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "customer support",
+                    email: supportEmail(),
+                  },
                 },
                 {
                   "@type": "WebSite",
