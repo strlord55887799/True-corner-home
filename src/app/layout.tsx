@@ -41,6 +41,7 @@ export const metadata: Metadata = {
   alternates: home.alternates,
   openGraph: home.openGraph,
   twitter: home.twitter,
+  other: { "p:domain_verify": "9ed79354cff0b7db154d9202c869311b" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
