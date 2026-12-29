@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { sql } from "./db";
 import { sendShopEmail } from "./mail";
-import { marketingEmailFooter } from "./mailing-address";
+import { marketingEmailFooter, marketingEmailHtml } from "./mailing-address";
 import { siteUrl } from "./site";
 import { markSubscriberSyncPending, retryDueSubscriberSyncs, syncSubscriber } from "./subscriber-sync";
 
@@ -87,6 +87,7 @@ export async function subscribeEmail(
       to: email,
       subject: "Welcome to True Corner Home: 10% off your first order",
       text: welcomeEmailText(unsubscribeUrl),
+      html: marketingEmailHtml(welcomeEmailText(unsubscribeUrl), unsubscribeUrl),
       idempotencyKey: `welcome-${subscriber.id}`,
     });
     await sql("update subscribers set welcome_email_sent_at = now() where id = $1 and welcome_email_sent_at is null", [

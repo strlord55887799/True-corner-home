@@ -29,3 +29,8 @@ export function socialSameAs(): string[] {
 export function socialEmailLines(): string[] {
   return ["Follow us for weekly deals", ...socialLinks().map((link) => `${link.name}: ${link.href}`)];
 }
+
+export function marketingSocialLines(): string[] {
+  return ["Follow us on Facebook for weekly deals", ...socialLinks().map((link) => `${link.name}: ${link.href}`)];
+}
+

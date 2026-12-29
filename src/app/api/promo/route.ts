@@ -1,6 +1,6 @@
 import { getOwner } from "@/lib/owner";
 import { sendShopEmail } from "@/lib/mail";
-import { marketingEmailFooter } from "@/lib/mailing-address";
+import { marketingEmailFooter, marketingEmailHtml } from "@/lib/mailing-address";
 import { allowRequest } from "@/lib/rate-limit";
 import { siteUrl } from "@/lib/site";
 import { listActiveSubscribers } from "@/lib/subscribers";
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
         to: subscriber.email,
         subject,
         text: `${message}\n\n${marketingEmailFooter(unsubscribeUrl)}`,
+        html: marketingEmailHtml(`${message}\n\n${marketingEmailFooter(unsubscribeUrl)}`, unsubscribeUrl),
         idempotencyKey: `promo-${subscriber.id}-${subject}`.slice(0, 250),
       });
       sent += 1;
