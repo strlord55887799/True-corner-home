@@ -1,13 +1,16 @@
+import { PaginationLinks } from "@/components/PaginationLinks";
 import { ShopCatalog } from "@/components/ShopCatalog";
+import { searchCatalog } from "@/lib/catalog";
 import { shopPage } from "@/lib/category-seo";
+import { shopPageCount, shopPagePath } from "@/lib/pagination";
 import { pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, page } = await searchParams;
   if (q) {
     return {
       ...pageMetadata({
@@ -18,10 +21,11 @@ export async function generateMetadata({
       robots: { index: false, follow: true },
     };
   }
+  const pageNumber = Math.max(1, Number(page) || 1);
   return pageMetadata({
-    title: shopPage.title,
+    title: pageNumber > 1 ? `${shopPage.title} · Page ${pageNumber}` : shopPage.title,
     description: shopPage.description,
-    path: "/shop",
+    path: shopPagePath("/shop", pageNumber),
     absoluteTitle: true,
   });
 }
@@ -32,5 +36,18 @@ export default async function ShopPage({
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   const params = await searchParams;
-  return <ShopCatalog page={shopPage} query={params.q || ""} pageNumber={Math.max(1, Number(params.page) || 1)} />;
+  const results = searchCatalog(params.q || "", "All");
+  const pages = shopPageCount(results.bundles.length + results.products.length);
+  const current = Math.min(Math.max(1, Number(params.page) || 1), pages);
+  return (
+    <>
+      {!params.q ? (
+        <PaginationLinks
+          prev={current > 1 ? shopPagePath("/shop", current - 1) : undefined}
+          next={current < pages ? shopPagePath("/shop", current + 1) : undefined}
+        />
+      ) : null}
+      <ShopCatalog page={shopPage} query={params.q || ""} pageNumber={current} />
+    </>
+  );
 }

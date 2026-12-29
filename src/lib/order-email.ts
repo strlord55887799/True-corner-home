@@ -1,5 +1,5 @@
 import { money } from "./catalog";
-import { getSupplier } from "./supplier";
+import { getSuppliers, type SupplierRecord } from "./supplier";
 import { sql } from "./db";
 import type { OrderRecord } from "./checkout";
 
@@ -12,7 +12,21 @@ export function orderEmailSubject(orderId: string): string {
   return `True Corner Home new order ${orderId}`;
 }
 
-export function orderEmailBody(order: OrderRecord): string {
+function supplierIds(order: OrderRecord): string[] {
+  const ids: string[] = [];
+  for (const item of order.items) {
+    ids.push(item.id);
+    for (const component of item.components ?? []) ids.push(component.id);
+  }
+  return ids;
+}
+
+function supplierDetail(supplier: SupplierRecord | undefined): string {
+  return supplier ? `${supplier.itemNumber} · case pack ${supplier.casePack} · ${supplier.productUrl}` : "";
+}
+
+export async function orderEmailBody(order: OrderRecord): Promise<string> {
+  const suppliers = await getSuppliers(supplierIds(order));
   const lines = [
     `Order id: ${order.id}`,
     `Date/time: ${formatOrderTime(order.created_at)}`,
@@ -30,16 +44,12 @@ export function orderEmailBody(order: OrderRecord): string {
   if (order.customer_phone) lines.push(`Phone: ${order.customer_phone}`);
   lines.push("", "Items:");
   for (const item of order.items) {
-    const supplier = getSupplier(item.id);
-    const extra = supplier
-      ? `${supplier.itemNumber} · case pack ${supplier.casePack} · ${supplier.productUrl}`
-      : "";
+    const extra = supplierDetail(suppliers.get(item.id));
     lines.push(
       `- ${item.name}${extra ? ` (${extra})` : ""} × ${item.quantity} @ ${money(item.unitPrice)} = ${money(item.lineTotal)}`,
     );
     for (const component of item.components ?? []) {
-      const part = getSupplier(component.id);
-      const detail = part ? `${part.itemNumber} · case pack ${part.casePack} · ${part.productUrl}` : "";
+      const detail = supplierDetail(suppliers.get(component.id));
       lines.push(`  - ${component.name}${detail ? ` (${detail})` : ""} × ${component.quantity}`);
     }
   }
@@ -76,7 +86,7 @@ export async function notifyOwnerOfPaidOrder(order: OrderRecord): Promise<void> 
         from: mailFrom(),
         to: [OWNER_EMAIL],
         subject: orderEmailSubject(order.id),
-        text: orderEmailBody(order),
+        text: await orderEmailBody(order),
       }),
     });
     if (!response.ok) {

@@ -152,10 +152,10 @@ export function SignupPopup() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p id="signup-popup-title" className="font-serif text-2xl text-forest">
-              Get 10% off your first order
+              Get home organization ideas and new arrivals by email.
             </p>
             <p className="mt-2 text-sm text-muted">
-              Join our email list for a welcome discount, new home finds, and practical decorating tips. Bundles are excluded.
+              Join the email list for home organization ideas and new arrivals. New customers can use WELCOME10 on a first order. Bundles are excluded.
             </p>
           </div>
           <button type="button" className="text-sm text-muted" onClick={dismiss}>

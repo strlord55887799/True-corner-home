@@ -21,8 +21,6 @@ const sourceSans = Source_Sans_3({
   subsets: ["latin"],
 });
 
-export const dynamic = "force-dynamic";
-
 const home = pageMetadata({
   title: "Affordable Home Goods & Decor | True Corner Home",
   description:

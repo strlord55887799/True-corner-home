@@ -30,9 +30,7 @@ export default function ShippingPage() {
           unless the item was damaged or the wrong product was sent. Refunds go back to the original payment method
           after the return is received.
         </p>
-        <p className="text-sm text-muted">
-          Timing, rates, and the return window may be updated as the shop settles in.
-        </p>
+        <p>Questions about shipping or a return? Contact True Corner Home before ordering or sending an item back.</p>
       </div>
     </div>
   );

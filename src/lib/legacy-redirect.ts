@@ -44,6 +44,11 @@ function isLocalOrPreviewHost(host: string): boolean {
 }
 
 export function categoryRedirectPath(pathname: string, search: string): string | null {
+  if (pathname === "/shop/tools" || pathname.startsWith("/shop/tools/")) {
+    const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+    const query = params.toString();
+    return query ? `/shop/hardware-tools?${query}` : "/shop/hardware-tools";
+  }
   if (pathname !== "/shop") return null;
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const category = params.get("category");

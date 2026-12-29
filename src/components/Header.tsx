@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useCart } from "./CartProvider";
+import { MiniCart } from "./MiniCart";
 
 const links = [
   { href: "/shop", label: "Shop" },
@@ -13,7 +13,6 @@ const links = [
 ];
 
 export function Header() {
-  const { count } = useCart();
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,12 +30,7 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link
-            href="/cart"
-            className="rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper"
-          >
-            Cart{count > 0 ? ` (${count})` : ""}
-          </Link>
+          <MiniCart />
           <button
             type="button"
             className="rounded-full border border-line px-3 py-2 text-sm md:hidden"

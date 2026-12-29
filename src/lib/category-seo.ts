@@ -30,7 +30,7 @@ export const categoryPages = [
     "subcategory": null,
     "path": "/shop/kitchen-dining",
     "title": "Kitchen & Dining Essentials | True Corner Home",
-    "description": "Shop kitchen and dining essentials: silicone and wooden utensils, bakeware, food storage, mugs, strainers, gadgets and organizers. Most items under $10.",
+    "description": "Shop affordable kitchen utensils, storage containers, mugs, and serving pieces. Free shipping on True Corner Home orders of $45 or more.",
     "h1": "Kitchen & Dining",
     "copy": [
       "Stock a practical kitchen without a big spend. Our Kitchen & Dining category has more than 800 products, from everyday utensils to storage and serving pieces, and most cost under $10.",
@@ -74,8 +74,8 @@ export const categoryPages = [
     "category": "Storage & Organization",
     "subcategory": null,
     "path": "/shop/storage-organization",
-    "title": "Storage & Organization | True Corner Home",
-    "description": "Shop storage and organization: shoe racks, coat racks, foldable bins, bamboo baskets, cube organizers, vacuum storage bags and over-the-door hooks.",
+    "title": "Home Storage & Organization | True Corner Home",
+    "description": "Declutter with foldable bins, shoe racks, coat racks, and storage baskets. Find affordable home organization at True Corner Home. Free shipping on $45+.",
     "h1": "Storage & Organization",
     "copy": [
       "Give every room a place for the things that pile up. Our Storage & Organization category has about 90 products for entries, closets, bedrooms, kitchens and pantries.",
@@ -89,8 +89,8 @@ export const categoryPages = [
     "category": "Cleaning",
     "subcategory": null,
     "path": "/shop/cleaning",
-    "title": "Cleaning Supplies & Tools | True Corner Home",
-    "description": "Shop cleaning supplies and tools: microfiber cloths, dusters, mops, brooms, scrub brushes, sponges, squeegees, buckets and trash bags for every room.",
+    "title": "Cleaning Supplies & Brushes | True Corner Home",
+    "description": "Give your home a fresh start with cleaning brushes, cloths, mops, and everyday supplies. Free shipping on True Corner Home orders of $45 or more.",
     "h1": "Cleaning Supplies",
     "copy": [
       "The right tools make cleaning faster. Our Cleaning category has about 100 supplies and tools for dusting, floors, kitchens, windows and bathrooms, and most cost under $10.",
@@ -176,20 +176,6 @@ export const categoryPages = [
     ]
   },
   {
-    "name": "Tools",
-    "category": "Tools",
-    "subcategory": null,
-    "path": "/shop/tools",
-    "title": "Basic Home Tools & Kits | True Corner Home",
-    "description": "Shop basic home tools: a 25 ft tape measure, a 20-piece screwdriver set and a picture hanging kit with level. More tools are in Hardware & Tools.",
-    "h1": "Tools",
-    "copy": [
-      "Every home needs a few basic tools, and this small selection covers the jobs that come up most often. The 25 ft Tape Measure handles layout, furniture placement and measuring rooms, shelves and trim. The 20-Piece Screwdriver Set includes common Phillips and flat drivers for cabinet hardware, outlet covers, furniture assembly and everyday fixes. The 28-Piece Picture Hanging Kit with Level comes as two compact kits of hooks, nails and a small bubble level, so frames can go up straight the first time.",
-      "These three items are also grouped in the Housewarming Fix-It bundle, along with felt furniture pads, which makes a practical gift for a new home or first apartment.",
-      "Looking for more? The larger Hardware & Tools category has additional screwdriver sets, tape measures, picture hangers, levels, hammers, tape, glue and flashlights. For step-by-step help, read our Builder Tip on hanging pictures level the first time."
-    ]
-  },
-  {
     "name": "Floor & Wall Care",
     "category": "Floor & Wall Care",
     "subcategory": null,
@@ -209,8 +195,8 @@ export const categoryPages = [
     "category": "Bundles",
     "subcategory": null,
     "path": "/shop/bundles",
-    "title": "Home Bundles & Kits | True Corner Home",
-    "description": "Shop home bundles that group related products into one kit: entryway, bedroom storage, kitchen sink, housewarming fix-it, detail dusting and floor care.",
+    "title": "Home Storage & Cleaning Bundles | True Corner Home",
+    "description": "Shop ready-made bundles for your entryway, bedroom, kitchen, and cleaning routine. Compare sets and save compared with buying each item separately.",
     "h1": "Bundles",
     "copy": [
       "Bundles group related products into one kit, so you can solve a whole small project in a single order. There are six bundles, each built around a common household job.",
@@ -437,6 +423,7 @@ export function categoryPageByPath(path: string): CategoryPage | undefined {
 
 export function categoryPath(category?: string | null, subcategory?: string | null): string {
   if (!category || category === "All") return "/shop";
+  if (category === "Tools") return "/shop/hardware-tools";
   const match = categoryPages.find(
     (page) => page.category === category && (page.subcategory || "") === (subcategory || ""),
   );

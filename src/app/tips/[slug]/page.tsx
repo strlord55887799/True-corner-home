@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/lib/articles";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return articles.map((article) => ({ slug: article.slug }));
 }

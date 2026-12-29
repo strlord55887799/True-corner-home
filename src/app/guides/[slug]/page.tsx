@@ -4,6 +4,8 @@ import { GuideBody } from "@/components/GuideBody";
 import { getGuide, guides } from "@/lib/guides";
 import { SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }));
 }
