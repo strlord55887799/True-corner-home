@@ -6,6 +6,7 @@ import { allocateDiscount, jan10Active, normalizeCode } from "./discounts";
 import { allowedCheckoutOrigin } from "./origin";
 import { notifyOwnerOfPaidOrder } from "./order-email";
 import { paymentsMode, stripeSecret } from "./payments";
+import { subscribeEmail } from "./subscribers";
 
 export type CartLineInput = {
   id: string;
@@ -81,6 +82,7 @@ export type OrderRecord = {
   notes: string | null;
   access_token: string | null;
   owner_email_sent_at: string | null;
+  marketing_opt_in: boolean;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -206,6 +208,7 @@ export async function saveOrder(options: {
   total: number;
   discount: number;
   discountCode: string | null;
+  marketingOptIn?: boolean;
 }): Promise<OrderRecord> {
   const id = `ord_${randomUUID()}`;
   const accessToken = randomBytes(32).toString("hex");
@@ -213,9 +216,9 @@ export async function saveOrder(options: {
     `insert into orders (
       id, status, payment_mode, stripe_session_id, customer_name, customer_email, customer_phone,
       shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal, shipping_country,
-      items, subtotal_cents, shipping_cents, total_cents, notes, access_token, discount_code, discount_cents
+      items, subtotal_cents, shipping_cents, total_cents, notes, access_token, discount_code, discount_cents, marketing_opt_in
     ) values (
-      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18,$19,$20,$21
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18,$19,$20,$21,$22
     ) returning *`,
     [
       id,
@@ -239,6 +242,7 @@ export async function saveOrder(options: {
       accessToken,
       options.discountCode,
       cents(options.discount),
+      Boolean(options.marketingOptIn),
     ],
   );
   return normalizeOrder(rows[0]);
@@ -298,6 +302,7 @@ export async function createStripeCheckout(
   customerInput: CustomerInput,
   origin: string,
   code?: string,
+  marketingOptIn = false,
 ): Promise<{ url: string }> {
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected yet.");
@@ -327,6 +332,8 @@ export async function createStripeCheckout(
       cart: priced.items.map((item) => `${item.id}:${item.quantity}`).join(","),
       coupon: priced.discountCode ?? "",
       expected_total: String(cents(priced.total)),
+      marketing_opt_in: marketingOptIn ? "1" : "0",
+      marketing_consent_at: marketingOptIn ? new Date().toISOString() : "",
     },
     line_items: [
       ...priced.items.map((item) => ({
@@ -360,6 +367,7 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
   const existing = await getOrderByStripeSession(sessionId);
   if (existing) {
     await notifyOwnerOfPaidOrder(existing);
+    if (existing.marketing_opt_in) await subscribePaidOrder(existing, true);
     return existing;
   }
 
@@ -403,17 +411,29 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
       paymentMode: "stripe",
       stripeSessionId: session.id,
       customer,
+      marketingOptIn: session.metadata?.marketing_opt_in === "1",
       ...priced,
     });
     await notifyOwnerOfPaidOrder(order);
+    await subscribePaidOrder(order, session.metadata?.marketing_opt_in === "1");
     return order;
   } catch (error) {
     const raced = await getOrderByStripeSession(sessionId);
     if (raced) {
       await notifyOwnerOfPaidOrder(raced);
+      if (raced.marketing_opt_in) await subscribePaidOrder(raced, true);
       return raced;
     }
     throw error;
+  }
+}
+
+async function subscribePaidOrder(order: OrderRecord, optedIn: boolean): Promise<void> {
+  if (!optedIn || order.status !== "paid") return;
+  try {
+    await subscribeEmail(order.customer_email, "checkout", { resubscribe: true });
+  } catch (error) {
+    console.error(`Checkout signup failed for ${order.id}:`, error instanceof Error ? error.message : error);
   }
 }
 
@@ -432,6 +452,7 @@ function normalizeOrder(row: OrderRecord): OrderRecord {
     created_at: typeof row.created_at === "string" ? row.created_at : new Date(row.created_at).toISOString(),
     discount_code: row.discount_code ?? null,
     discount_cents: row.discount_cents ?? 0,
+    marketing_opt_in: Boolean(row.marketing_opt_in),
   };
 }
 

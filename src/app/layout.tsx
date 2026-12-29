@@ -3,7 +3,6 @@ import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { CartProvider } from "@/components/CartProvider";
 import { DemoBanner } from "@/components/DemoBanner";
-import { EmailSignup } from "@/components/EmailSignup";
 import { Footer } from "@/components/Footer";
 import { GoogleTags } from "@/components/GoogleTags";
 import { Header } from "@/components/Header";
@@ -84,7 +83,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <DemoBanner />
           <Header />
           <main>{children}</main>
-          <EmailSignup />
           <Footer />
           <SignupPopup />
         </CartProvider>

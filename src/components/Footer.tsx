@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { FooterSignup } from "@/components/FooterSignup";
 import { categoryPages } from "@/lib/category-seo";
 import { store } from "@/lib/catalog";
 
 export function Footer() {
   const categories = categoryPages.filter((page) => page.category && !page.subcategory);
   return (
-    <footer className="mt-16 border-t border-line bg-forest text-paper">
+    <>
+    <FooterSignup />
+    <footer className="border-t border-line bg-forest text-paper">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
           <p className="font-serif text-2xl">True Corner Home</p>
@@ -37,5 +40,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PurchaseTracker } from "@/components/PurchaseTracker";
+import { ThankYouSignup } from "@/components/ThankYouSignup";
 import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
+import { subscriberStatus } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order confirmed" };
@@ -26,6 +28,9 @@ export default async function CheckoutSuccessPage({
 
   try {
     const order = await fulfillStripeSession(sessionId);
+    const status = await subscriberStatus(order.customer_email);
+    const showPrompt = order.status === "paid" && !order.marketing_opt_in && status !== "active";
+    const maskedEmail = order.customer_email.replace(/^(.).*(@.*)$/, "$1***$2");
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
         <PurchaseTracker
@@ -42,6 +47,10 @@ export default async function CheckoutSuccessPage({
         <h1 className="font-serif text-4xl text-forest">Thank you</h1>
         <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>
         <p className="mt-2">Total {money(order.total_cents / 100)}</p>
+        {order.marketing_opt_in ? (
+          <p className="mt-3 text-sm">Thanks for joining our email list. We&apos;ll send you home tips and offers from True Corner Home.</p>
+        ) : null}
+        {showPrompt && sessionId ? <ThankYouSignup sessionId={sessionId} maskedEmail={maskedEmail} /> : null}
         <Link href={orderConfirmationPath(order)} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
           View order
         </Link>

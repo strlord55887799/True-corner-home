@@ -79,6 +79,14 @@ export function SignupPopup() {
     };
 
     const onScroll = () => {
+      const footer = document.getElementById("footer-signup");
+      if (footer) {
+        const rect = footer.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          setOpen(false);
+          return;
+        }
+      }
       const scrolled = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const elapsed = Date.now() - started;
       if (mobile && elapsed < 10000) return;
