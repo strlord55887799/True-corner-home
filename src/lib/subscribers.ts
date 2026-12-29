@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { sql } from "./db";
 import { sendShopEmail } from "./mail";
+import { marketingEmailFooter } from "./mailing-address";
 import { siteUrl } from "./site";
 import { markSubscriberSyncPending, retryDueSubscriberSyncs, syncSubscriber } from "./subscriber-sync";
 
@@ -36,7 +37,7 @@ export function welcomeEmailText(unsubscribeUrl: string): string {
     "Cedar Lake, Indiana",
     "",
     "You're receiving this because you signed up for emails from True Corner Home.",
-    `Unsubscribe: ${unsubscribeUrl}`,
+    marketingEmailFooter(unsubscribeUrl),
   ].join("\n");
 }
 
