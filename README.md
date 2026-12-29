@@ -1,6 +1,6 @@
 # True Corner Home
 
-Online shop for Dan Mitchell / Mitchell Builders LLC in Cedar Lake, Indiana.
+Online shop for True Corner Home in Cedar Lake, Indiana.
 
 ## Edit products and prices
 
@@ -15,7 +15,7 @@ Each product has:
 - `image`
 - `inStock`
 
-Set `inStock` to `false` to mark an item unavailable. The live catalog is the five Eros Wholesale products in that file.
+Set `inStock` to `false` to mark an item unavailable. Supplier item numbers, product URLs, case packs, and unit costs live in `data/supplier.json` and are not shown on the public shop.
 
 Bundles, if any, are in the same file under `bundles`. Shipping rates are in `store.shippingFlatRate` and `store.freeShippingOver`.
 
@@ -28,6 +28,8 @@ Builder Tips articles live in `data/articles.json`.
 The shop runs in demo mode until `STRIPE_SECRET_KEY` is set. Demo orders are saved and no card is charged.
 
 To take real payments, add a Stripe secret key for the published app. After the key is in place, checkout sends customers to Stripe Checkout.
+
+Paid Stripe orders email the shop owner at `danmitchell085@gmail.com`. The subject starts with `True Corner Home new order` followed by the order id. Sending uses Resend and the `RESEND_API_KEY` app secret. If the email fails, the order is still saved.
 
 ## Owner orders
 

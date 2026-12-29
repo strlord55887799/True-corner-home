@@ -1,0 +1,76 @@
+const FALLBACK_SITE_URL = "https://true-corner-home.apps.grok.bot";
+export const SITE_NAME = "True Corner Home";
+export const CONTACT_EMAIL = "danmitchell085@gmail.com";
+
+export function siteUrl(): string {
+  const value = process.env.SITE_URL?.trim().replace(/\/$/, "") ?? "";
+  return value || FALLBACK_SITE_URL;
+}
+
+export function absoluteUrl(path: string): string {
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function pageMetadata(options: {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+}) {
+  const image = absoluteUrl(options.image || "/og.jpg");
+  const url = absoluteUrl(options.path);
+  return {
+    title: options.title,
+    description: options.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: options.title,
+      description: options.description,
+      url,
+      siteName: SITE_NAME,
+      type: "website" as const,
+      images: [{ url: image, alt: options.title }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: options.title,
+      description: options.description,
+      images: [image],
+    },
+  };
+}
+
+export function googleCategory(category: string): string {
+  switch (category) {
+    case "Tools":
+      return "Hardware > Tools";
+    case "Kitchen":
+      return "Home & Garden > Kitchen & Dining";
+    case "Storage":
+    case "Organization":
+      return "Home & Garden > Household Supplies > Storage & Organization";
+    case "Laundry":
+      return "Home & Garden > Household Supplies > Laundry Supplies";
+    case "Cleaning":
+      return "Home & Garden > Household Supplies > Household Cleaning Supplies";
+    case "Floor & Wall Care":
+      return "Home & Garden > Decor";
+    default:
+      return "Home & Garden";
+  }
+}
+
+export function xmlEscape(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+export function csvEscape(value: string): string {
+  if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
+  return value;
+}

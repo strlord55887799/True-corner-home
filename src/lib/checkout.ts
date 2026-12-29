@@ -1,8 +1,10 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import Stripe from "stripe";
-import { cents, getSellable, shippingFor, store } from "./catalog";
+import { cents, getBundle, getProduct, getSellable, shippingFor, store } from "./catalog";
 import { sql } from "./db";
+import { allocateDiscount, jan10Active, normalizeCode } from "./discounts";
 import { allowedCheckoutOrigin } from "./origin";
+import { notifyOwnerOfPaidOrder } from "./order-email";
 import { paymentsMode, stripeSecret } from "./payments";
 
 export type CartLineInput = {
@@ -19,7 +21,14 @@ export type CustomerInput = {
   city: string;
   state: string;
   postal: string;
+  country: string;
   notes?: string;
+};
+
+export type BundleComponent = {
+  id: string;
+  name: string;
+  quantity: number;
 };
 
 export type PricedLine = {
@@ -30,6 +39,22 @@ export type PricedLine = {
   unitPrice: number;
   lineTotal: number;
   image: string;
+  components?: BundleComponent[];
+};
+
+export type PriceOptions = {
+  code?: string;
+  email?: string;
+  now?: Date;
+};
+
+export type PricedCart = {
+  items: PricedLine[];
+  subtotal: number;
+  discount: number;
+  discountCode: string | null;
+  shipping: number;
+  total: number;
 };
 
 export type OrderRecord = {
@@ -46,22 +71,21 @@ export type OrderRecord = {
   shipping_city: string;
   shipping_state: string;
   shipping_postal: string;
+  shipping_country: string | null;
   items: PricedLine[];
   subtotal_cents: number;
   shipping_cents: number;
   total_cents: number;
+  discount_code: string | null;
+  discount_cents: number;
   notes: string | null;
   access_token: string | null;
+  owner_email_sent_at: string | null;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function priceCart(lines: CartLineInput[]): {
-  items: PricedLine[];
-  subtotal: number;
-  shipping: number;
-  total: number;
-} {
+export async function priceCart(lines: CartLineInput[], options: PriceOptions = {}): Promise<PricedCart> {
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > 30) {
     throw new Error("Add at least one item to the cart.");
   }
@@ -82,6 +106,7 @@ export function priceCart(lines: CartLineInput[]): {
     const item = getSellable(id);
     if (!item) throw new Error("One of the items is no longer in the catalog.");
     if (!item.inStock) throw new Error(`${item.name} is out of stock.`);
+    const bundle = item.kind === "bundle" ? getBundle(item.id) : undefined;
     items.push({
       id: item.id,
       kind: item.kind,
@@ -90,13 +115,57 @@ export function priceCart(lines: CartLineInput[]): {
       unitPrice: item.price,
       lineTotal: Math.round(item.price * quantity * 100) / 100,
       image: item.image,
+      components: bundle
+        ? bundle.productIds.map((productId) => ({
+            id: productId,
+            name: getProduct(productId)?.name ?? productId,
+            quantity,
+          }))
+        : undefined,
     });
   }
 
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.lineTotal, 0) * 100) / 100;
+  const merchandiseCents = items.reduce((sum, item) => sum + cents(item.lineTotal), 0);
+  const code = normalizeCode(options.code);
+  let discountCents = 0;
+  if (code) {
+    if (code !== "WELCOME10" && code !== "JAN10") throw new Error("That discount code is not valid.");
+    if (items.some((item) => item.kind === "bundle")) {
+      throw new Error("Discount codes cannot be combined with bundle prices.");
+    }
+    if (code === "JAN10" && !jan10Active(options.now ?? new Date())) {
+      throw new Error("JAN10 is valid only on January 16 and 17, 2027, through 11:59 PM Central Time.");
+    }
+    if (code === "WELCOME10") {
+      const email = String(options.email ?? "").trim().toLowerCase();
+      if (!EMAIL.test(email)) throw new Error("Enter your email to use WELCOME10.");
+      const prior = await sql<{ id: string }>(
+        "select id from orders where customer_email = $1 and status in ('paid', 'demo_paid') limit 1",
+        [email],
+      );
+      if (prior.length > 0) throw new Error("WELCOME10 is valid once, on a first order.");
+    }
+    discountCents = Math.round(merchandiseCents * 0.1);
+    const shares = allocateDiscount(
+      items.map((item) => cents(item.lineTotal)),
+      discountCents,
+    );
+    items.forEach((item, index) => {
+      item.lineTotal = (cents(item.lineTotal) - shares[index]) / 100;
+    });
+  }
+
+  const subtotal = (merchandiseCents - discountCents) / 100;
   const shipping = shippingFor(subtotal);
   const total = Math.round((subtotal + shipping) * 100) / 100;
-  return { items, subtotal, shipping, total };
+  return {
+    items,
+    subtotal,
+    discount: discountCents / 100,
+    discountCode: code || null,
+    shipping,
+    total,
+  };
 }
 
 export function validateCustomer(input: CustomerInput): CustomerInput {
@@ -109,6 +178,7 @@ export function validateCustomer(input: CustomerInput): CustomerInput {
     city: String(input.city ?? "").trim(),
     state: String(input.state ?? "").trim(),
     postal: String(input.postal ?? "").trim(),
+    country: String(input.country ?? "").trim().toUpperCase() || "US",
     notes: String(input.notes ?? "").trim(),
   };
 
@@ -120,6 +190,7 @@ export function validateCustomer(input: CustomerInput): CustomerInput {
   if (customer.city.length < 2 || customer.city.length > 80) throw new Error("Enter a city.");
   if (customer.state.length < 2 || customer.state.length > 40) throw new Error("Enter a state.");
   if (customer.postal.length < 3 || customer.postal.length > 20) throw new Error("Enter a ZIP code.");
+  if (customer.country.length < 2 || customer.country.length > 40) throw new Error("Enter a country.");
   if (customer.notes.length > 500) throw new Error("Notes are too long.");
   return customer;
 }
@@ -133,16 +204,18 @@ export async function saveOrder(options: {
   subtotal: number;
   shipping: number;
   total: number;
+  discount: number;
+  discountCode: string | null;
 }): Promise<OrderRecord> {
   const id = `ord_${randomUUID()}`;
   const accessToken = randomBytes(32).toString("hex");
   const rows = await sql<OrderRecord>(
     `insert into orders (
       id, status, payment_mode, stripe_session_id, customer_name, customer_email, customer_phone,
-      shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal,
-      items, subtotal_cents, shipping_cents, total_cents, notes, access_token
+      shipping_line1, shipping_line2, shipping_city, shipping_state, shipping_postal, shipping_country,
+      items, subtotal_cents, shipping_cents, total_cents, notes, access_token, discount_code, discount_cents
     ) values (
-      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15,$16,$17,$18
+      $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18,$19,$20,$21
     ) returning *`,
     [
       id,
@@ -157,12 +230,15 @@ export async function saveOrder(options: {
       options.customer.city,
       options.customer.state,
       options.customer.postal,
+      options.customer.country,
       JSON.stringify(options.items),
       cents(options.subtotal),
       cents(options.shipping),
       cents(options.total),
       options.customer.notes || null,
       accessToken,
+      options.discountCode,
+      cents(options.discount),
     ],
   );
   return normalizeOrder(rows[0]);
@@ -199,12 +275,16 @@ export async function listOrders(): Promise<OrderRecord[]> {
   return rows.map(normalizeOrder);
 }
 
-export async function placeDemoOrder(lines: CartLineInput[], customerInput: CustomerInput): Promise<OrderRecord> {
+export async function placeDemoOrder(
+  lines: CartLineInput[],
+  customerInput: CustomerInput,
+  code?: string,
+): Promise<OrderRecord> {
   if (paymentsMode() !== "demo") {
     throw new Error("Demo checkout is off while Stripe is connected.");
   }
-  const priced = priceCart(lines);
   const customer = validateCustomer(customerInput);
+  const priced = await priceCart(lines, { code, email: customer.email });
   return saveOrder({
     status: "demo_paid",
     paymentMode: "demo",
@@ -217,13 +297,14 @@ export async function createStripeCheckout(
   lines: CartLineInput[],
   customerInput: CustomerInput,
   origin: string,
+  code?: string,
 ): Promise<{ url: string }> {
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected yet.");
   const allowedOrigin = allowedCheckoutOrigin(origin);
 
-  const priced = priceCart(lines);
   const customer = validateCustomer(customerInput);
+  const priced = await priceCart(lines, { code, email: customer.email });
   const stripe = new Stripe(secret);
 
   const session = await stripe.checkout.sessions.create({
@@ -232,6 +313,7 @@ export async function createStripeCheckout(
     success_url: `${allowedOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${allowedOrigin}/checkout?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
+    phone_number_collection: { enabled: true },
     metadata: {
       customer_name: customer.name,
       customer_phone: customer.phone ?? "",
@@ -241,15 +323,18 @@ export async function createStripeCheckout(
       city: customer.city,
       state: customer.state,
       postal: customer.postal,
+      country: customer.country,
       cart: priced.items.map((item) => `${item.id}:${item.quantity}`).join(","),
+      coupon: priced.discountCode ?? "",
+      expected_total: String(cents(priced.total)),
     },
     line_items: [
       ...priced.items.map((item) => ({
-        quantity: item.quantity,
+        quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: cents(item.unitPrice),
-          product_data: { name: item.name },
+          unit_amount: cents(item.lineTotal),
+          product_data: { name: item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name },
         },
       })),
       ...(priced.shipping > 0
@@ -273,7 +358,10 @@ export async function createStripeCheckout(
 
 export async function fulfillStripeSession(sessionId: string): Promise<OrderRecord> {
   const existing = await getOrderByStripeSession(sessionId);
-  if (existing) return existing;
+  if (existing) {
+    await notifyOwnerOfPaidOrder(existing);
+    return existing;
+  }
 
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected.");
@@ -286,32 +374,45 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
   }
 
   const cart = parseCartMetadata(session.metadata?.cart || "");
-  const priced = priceCart(cart);
   const shippingDetails = session.collected_information?.shipping_details;
   const address = shippingDetails?.address;
   const customer = validateCustomer({
     name: shippingDetails?.name || session.metadata?.customer_name || "Customer",
     email: session.customer_details?.email || session.customer_email || "",
-    phone: session.metadata?.customer_phone || "",
+    phone: session.customer_details?.phone || session.metadata?.customer_phone || "",
     line1: address?.line1 || session.metadata?.line1 || "",
     line2: address?.line2 || session.metadata?.line2 || "",
     city: address?.city || session.metadata?.city || "",
     state: address?.state || session.metadata?.state || "",
     postal: address?.postal_code || session.metadata?.postal || "",
+    country: address?.country || session.metadata?.country || "US",
     notes: session.metadata?.notes || "",
   });
+  const priced = await priceCart(cart, {
+    code: session.metadata?.coupon || "",
+    email: customer.email,
+    now: new Date((session.created ?? Math.floor(Date.now() / 1000)) * 1000),
+  });
+  if (session.amount_total !== cents(priced.total)) {
+    throw new Error("Stripe total did not match the order total.");
+  }
 
   try {
-    return await saveOrder({
+    const order = await saveOrder({
       status: "paid",
       paymentMode: "stripe",
       stripeSessionId: session.id,
       customer,
       ...priced,
     });
+    await notifyOwnerOfPaidOrder(order);
+    return order;
   } catch (error) {
     const raced = await getOrderByStripeSession(sessionId);
-    if (raced) return raced;
+    if (raced) {
+      await notifyOwnerOfPaidOrder(raced);
+      return raced;
+    }
     throw error;
   }
 }
@@ -329,6 +430,8 @@ function normalizeOrder(row: OrderRecord): OrderRecord {
     ...row,
     items: typeof row.items === "string" ? (JSON.parse(row.items) as PricedLine[]) : row.items,
     created_at: typeof row.created_at === "string" ? row.created_at : new Date(row.created_at).toISOString(),
+    discount_code: row.discount_code ?? null,
+    discount_cents: row.discount_cents ?? 0,
   };
 }
 

@@ -12,6 +12,10 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
   const { lines, ready, clear } = useCart();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [email, setEmail] = useState("");
+  const [quote, setQuote] = useState<{ subtotal: number; discount: number; shipping: number; total: number; discountCode: string | null } | null>(null);
+  const [quoteError, setQuoteError] = useState("");
 
   const items = useMemo(
     () =>
@@ -23,8 +27,10 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
         .filter((line) => line !== null),
     [lines],
   );
-  const subtotal = items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
-  const shipping = shippingFor(subtotal);
+  const subtotal = quote?.subtotal ?? items.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
+  const shipping = quote?.shipping ?? shippingFor(items.reduce((sum, line) => sum + line.item.price * line.quantity, 0));
+  const discount = quote?.discount ?? 0;
+  const total = quote?.total ?? subtotal + shipping;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,6 +46,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
       city: String(form.get("city") ?? ""),
       state: String(form.get("state") ?? ""),
       postal: String(form.get("postal") ?? ""),
+      country: String(form.get("country") ?? "US"),
       notes: String(form.get("notes") ?? ""),
     };
 
@@ -47,7 +54,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: lines, customer }),
+        body: JSON.stringify({ items: lines, customer, coupon }),
       });
       const data = (await response.json()) as {
         error?: string;
@@ -106,20 +113,74 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
             </li>
           ))}
         </ul>
+        {discount > 0 ? (
+          <div className="mt-3 flex justify-between text-sm">
+            <span>Discount{quote?.discountCode ? ` (${quote.discountCode})` : ""}</span>
+            <span>−{money(discount)}</span>
+          </div>
+        ) : null}
         <div className="mt-3 flex justify-between text-sm">
           <span>Shipping</span>
           <span>{shipping === 0 ? "Free" : money(shipping)}</span>
         </div>
         <div className="mt-2 flex justify-between font-medium">
           <span>Total</span>
-          <span>{money(subtotal + shipping)}</span>
+          <span>{money(total)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Free shipping over {money(store.freeShippingOver)}.</p>
+        <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(store.freeShippingOver)} or more.</p>
+        <div className="mt-3 flex gap-2">
+          <input
+            value={coupon}
+            onChange={(event) => setCoupon(event.target.value)}
+            placeholder="Discount code"
+            className="w-full rounded-full border border-line px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            className="rounded-full border border-forest px-3 py-2 text-sm text-forest"
+            onClick={async () => {
+              setQuoteError("");
+              const response = await fetch("/api/checkout/quote", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ items: lines, coupon, email }),
+              });
+              const data = (await response.json()) as {
+                error?: string;
+                subtotal: number;
+                discount: number;
+                shipping: number;
+                total: number;
+                discountCode: string | null;
+              };
+              if (!response.ok) {
+                setQuote(null);
+                setQuoteError(data.error || "That code could not be applied.");
+                return;
+              }
+              setQuote(data);
+            }}
+          >
+            Apply
+          </button>
+        </div>
+        {quoteError ? <p className="mt-2 text-sm text-clay">{quoteError}</p> : null}
       </div>
 
       <div className="grid gap-3 rounded-2xl border border-line bg-paper p-4">
         <Field name="name" label="Full name" autoComplete="name" required />
-        <Field name="email" label="Email" type="email" autoComplete="email" required />
+        <label className="text-sm">
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+          />
+        </label>
         <Field name="phone" label="Phone (optional)" type="tel" autoComplete="tel" />
         <Field name="line1" label="Street address" autoComplete="address-line1" required />
         <Field name="line2" label="Apartment, suite (optional)" autoComplete="address-line2" />
@@ -128,6 +189,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
           <Field name="state" label="State" autoComplete="address-level1" required />
           <Field name="postal" label="ZIP" autoComplete="postal-code" required />
         </div>
+        <Field name="country" label="Country" autoComplete="country" required defaultValue="US" />
         <label className="text-sm">
           Order notes (optional)
           <textarea name="notes" rows={3} className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
@@ -152,12 +214,14 @@ function Field({
   type = "text",
   autoComplete,
   required,
+  defaultValue,
 }: {
   name: string;
   label: string;
   type?: string;
   autoComplete?: string;
   required?: boolean;
+  defaultValue?: string;
 }) {
   return (
     <label className="text-sm">
@@ -167,6 +231,7 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
+        defaultValue={defaultValue}
         className="mt-1 w-full rounded-xl border border-line px-3 py-2"
       />
     </label>

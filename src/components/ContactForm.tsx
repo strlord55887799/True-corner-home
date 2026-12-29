@@ -25,7 +25,7 @@ export function ContactForm() {
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Could not send the message.");
       form.reset();
-      setStatus("Message received. Dan will follow up by email.");
+      setStatus("Message received. We will follow up by email.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not send the message.");
     } finally {

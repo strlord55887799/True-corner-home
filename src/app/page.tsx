@@ -4,6 +4,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { articles } from "@/lib/articles";
 import { featuredBundles, featuredProducts, money, store } from "@/lib/catalog";
 
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "True Corner Home",
+  description: "Practical home fixes from True Corner Home. Small organization products and simple DIY supplies.",
+  path: "/",
+});
+
 export default function HomePage() {
   const products = featuredProducts().slice(0, 6);
   const bundles = featuredBundles();
@@ -12,24 +20,24 @@ export default function HomePage() {
     <div>
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2 md:items-center md:py-14">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.16em] text-clay">Mitchell Builders LLC</p>
+          <p className="text-sm font-medium uppercase tracking-[0.16em] text-clay">True Corner Home</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight text-forest sm:text-5xl">
-            Practical home fixes, picked by a 20-year home builder.
+            Practical home fixes for everyday rooms.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-muted">
-            True Corner Home is Dan Mitchell’s small shop for organization products and simple DIY supplies.
-            He buys wholesale and resells the pieces he would actually use on a job or in his own house.
+            True Corner Home is a small shop for organization products and simple DIY supplies that earn their place
+            in a kitchen drawer, closet, or mudroom.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link href="/shop" className="rounded-full bg-forest px-5 py-3 text-center font-medium text-paper">
               Shop the catalog
             </Link>
             <Link href="/about" className="rounded-full border border-forest px-5 py-3 text-center font-medium text-forest">
-              Meet Dan
+              About the shop
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Free shipping on orders over {money(store.freeShippingOver)}. Ships from {store.location}.
+            Free shipping on orders of {money(store.freeShippingOver)} or more. Ships from {store.location}.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line">

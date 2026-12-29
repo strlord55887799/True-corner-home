@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { articles } from "@/lib/articles";
 
-export const metadata = { title: "Builder Tips" };
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Builder Tips",
+  description: "Short household tips from True Corner Home.",
+  path: "/tips",
+});
 
 export default function TipsPage() {
   return (

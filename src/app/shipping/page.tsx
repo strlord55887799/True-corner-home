@@ -1,6 +1,12 @@
 import { money, store } from "@/lib/catalog";
 
-export const metadata = { title: "Shipping & returns" };
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Shipping",
+  description: "Shipping rates and delivery timing for True Corner Home orders in the United States.",
+  path: "/shipping",
+});
 
 export default function ShippingPage() {
   return (
@@ -12,12 +18,13 @@ export default function ShippingPage() {
           Delivery in the continental United States usually takes 3 to 7 business days after that.
         </p>
         <p>
-          Shipping is {money(store.shippingFlatRate)} on orders under {money(store.freeShippingOver)}. Orders of{" "}
-          {money(store.freeShippingOver)} or more ship free.
+          Free shipping on orders of {money(store.freeShippingOver)} or more. Orders under{" "}
+          {money(store.freeShippingOver)} ship for {money(store.shippingFlatRate)}. The free-shipping threshold uses the
+          subtotal after any discount.
         </p>
         <p>
           If something arrives damaged or incorrect, contact the shop within 7 days with your order number and a photo.
-          Dan will replace the item or refund it.
+          The shop will replace the item or refund it.
         </p>
         <p>
           Unused items in original condition can be returned within 30 days of delivery. Buyer pays return shipping
@@ -25,7 +32,7 @@ export default function ShippingPage() {
           after the return is received.
         </p>
         <p className="text-sm text-muted">
-          This is starter policy copy. Dan can update the timing, rates, and return window as the shop settles in.
+          Timing, rates, and the return window may be updated as the shop settles in.
         </p>
       </div>
     </div>

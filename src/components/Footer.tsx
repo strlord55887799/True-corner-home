@@ -8,11 +8,7 @@ export function Footer() {
         <div>
           <p className="font-serif text-2xl">True Corner Home</p>
           <p className="mt-2 text-sm text-paper/80">{store.tagline}</p>
-          <p className="mt-3 text-sm text-paper/80">
-            {store.owner} · {store.business}
-            <br />
-            {store.location}
-          </p>
+          <p className="mt-3 text-sm text-paper/80">{store.location}</p>
         </div>
         <div className="text-sm">
           <p className="font-medium">Shop</p>
@@ -26,10 +22,11 @@ export function Footer() {
         <div className="text-sm">
           <p className="font-medium">Help</p>
           <div className="mt-3 flex flex-col gap-2 text-paper/85">
-            <Link href="/shipping">Shipping & returns</Link>
+            <Link href="/shipping">Shipping</Link>
+            <Link href="/returns">Returns</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/contact">Contact</Link>
-            <Link href="/about">About Dan</Link>
+            <Link href="/about">About</Link>
           </div>
         </div>
       </div>
