@@ -1,5 +1,47 @@
 export type DiscountCode = "WELCOME10" | "JAN10";
 
+export const CODE_DISCOUNT_RATE = 0.1;
+export const MIN_MARGIN_AFTER_DISCOUNT = 0.25;
+export const PAYMENT_FEE_RATE = 0.029;
+export const PAYMENT_FEE_FIXED = 0.3;
+export const SALE_PRICE_CODE_MESSAGE = "Code doesn't apply to sale-priced items";
+
+export function codeDiscountRate(code: string): number {
+  if (code === "WELCOME10" || code === "JAN10") return CODE_DISCOUNT_RATE;
+  return 0;
+}
+
+export function marginAfterDiscount(price: number, cost: number, rate: number): number {
+  const discounted = (1 - rate) * price;
+  if (discounted <= 0) return Number.NEGATIVE_INFINITY;
+  const fees = PAYMENT_FEE_RATE * discounted + PAYMENT_FEE_FIXED;
+  return (discounted - cost - fees) / discounted;
+}
+
+export function excludedByMargin(price: number, cost: number, rate: number): boolean {
+  return marginAfterDiscount(price, cost, rate) < MIN_MARGIN_AFTER_DISCOUNT;
+}
+
+export function supplierLineCost(unitCost: number, storeUnits?: number): number {
+  const units = storeUnits == null || !Number.isFinite(storeUnits) ? 1 : storeUnits;
+  return unitCost * units;
+}
+
+export function applyEligibleDiscount(
+  lineCents: number[],
+  excluded: boolean[],
+  rate: number,
+): { discountCents: number; shares: number[]; message?: string } {
+  const eligibleCents = lineCents.map((value, index) => (excluded[index] ? 0 : value));
+  const eligibleTotal = eligibleCents.reduce((sum, value) => sum + value, 0);
+  const discountCents = Math.round(eligibleTotal * rate);
+  return {
+    discountCents,
+    shares: allocateDiscount(eligibleCents, discountCents),
+    ...(excluded.some(Boolean) ? { message: SALE_PRICE_CODE_MESSAGE } : {}),
+  };
+}
+
 export function normalizeCode(value: string | undefined): string {
   return String(value ?? "").trim().toUpperCase();
 }

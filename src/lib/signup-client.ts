@@ -27,5 +27,5 @@ export function trackSignup(event: string, source: string): void {
 }
 
 export const SIGNUP_SUCCESS =
-  "You're in! Use code WELCOME10 for 10% off your first order. Bundles are excluded. Free shipping on orders of $45 or more after discount.";
+  "You're in! Use code WELCOME10 for 10% off your first order. First orders only. Excludes bundles and sale-priced items. Free shipping on orders of $45 or more after discount.";
 export const SIGNUP_ERROR = "We couldn't save your email. Please check the address and try again.";

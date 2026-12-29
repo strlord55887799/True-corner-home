@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CartCheckout } from "./CartCheckout";
 import { useCart } from "./CartProvider";
 import { DiscountHint } from "./DiscountHint";
 import { FreeShippingProgress, type ShippingSuggestion } from "./FreeShippingProgress";
@@ -132,9 +133,7 @@ export function CartView() {
           <span>Total</span>
           <span>{money(subtotal + shipping)}</span>
         </div>
-        <Link href="/checkout" className="mt-4 block rounded-full bg-forest px-4 py-3 text-center font-medium text-paper">
-          Checkout
-        </Link>
+        <CartCheckout lines={lines} />
       </div>
     </div>
   );

@@ -2,7 +2,9 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import Stripe from "stripe";
 import { cents, getBundle, getProduct, getSellable, shippingFor, store } from "./catalog";
 import { sql } from "./db";
-import { allocateDiscount, jan10Active, normalizeCode } from "./discounts";
+import { applyEligibleDiscount, codeDiscountRate, excludedByMargin, jan10Active, normalizeCode } from "./discounts";
+import { getSupplierCosts } from "./supplier";
+import { checkoutLineItems } from "./checkout-lines";
 import { allowedCheckoutOrigin } from "./origin";
 import { notifyCustomerOfPaidOrder, notifyOwnerOfPaidOrder } from "./order-email";
 import { CHECKOUT_UNAVAILABLE, paymentsMode, stripeSecret } from "./payments";
@@ -56,6 +58,7 @@ export type PricedCart = {
   discountCode: string | null;
   shipping: number;
   total: number;
+  message?: string;
 };
 
 export type OrderRecord = {
@@ -131,16 +134,15 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
   const merchandiseCents = items.reduce((sum, item) => sum + cents(item.lineTotal), 0);
   const code = normalizeCode(options.code);
   let discountCents = 0;
+  let message: string | undefined;
   if (code) {
     if (code !== "WELCOME10" && code !== "JAN10") throw new Error("That discount code is not valid.");
-    if (items.some((item) => item.kind === "bundle")) {
-      throw new Error("Discount codes cannot be combined with bundle prices.");
-    }
     if (code === "JAN10" && !jan10Active(options.now ?? new Date())) {
       throw new Error("JAN10 is valid January 1–31, 2027, through 11:59 PM Central Time.");
     }
     if (code === "WELCOME10") {
       const email = String(options.email ?? "").trim().toLowerCase();
+      if (email && !EMAIL.test(email)) throw new Error("Enter your email to use WELCOME10.");
       if (!EMAIL.test(email)) throw new Error("Enter your email to use WELCOME10.");
       const prior = await sql<{ id: string }>(
         "select id from orders where customer_email = $1 and status in ('paid', 'demo_paid') limit 1",
@@ -148,11 +150,25 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
       );
       if (prior.length > 0) throw new Error("WELCOME10 is valid once, on a first order.");
     }
-    discountCents = Math.round(merchandiseCents * 0.1);
-    const shares = allocateDiscount(
+    const rate = codeDiscountRate(code);
+    const costs = await getSupplierCosts(items.map((item) => item.id));
+    const eligible = items.map((item) => {
+      if (item.kind === "bundle") return false;
+      const product = getProduct(item.id);
+      if (product?.noDiscount) return false;
+      if (!costs) return true;
+      const cost = costs.get(item.id);
+      if (cost === undefined) return true;
+      return !excludedByMargin(item.unitPrice, cost, rate);
+    });
+    const applied = applyEligibleDiscount(
       items.map((item) => cents(item.lineTotal)),
-      discountCents,
+      eligible.map((ok) => !ok),
+      rate,
     );
+    discountCents = applied.discountCents;
+    message = applied.message;
+    const shares = applied.shares;
     items.forEach((item, index) => {
       item.lineTotal = (cents(item.lineTotal) - shares[index]) / 100;
     });
@@ -165,9 +181,10 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
     items,
     subtotal,
     discount: discountCents / 100,
-    discountCode: code || null,
+    discountCode: discountCents > 0 ? code : null,
     shipping,
     total,
+    ...(message ? { message } : {}),
   };
 }
 
@@ -300,64 +317,36 @@ export async function placeDemoOrder(
 
 export async function createStripeCheckout(
   lines: CartLineInput[],
-  customerInput: CustomerInput,
   origin: string,
   code?: string,
+  email?: string,
   marketingOptIn = false,
 ): Promise<{ url: string }> {
   const secret = stripeSecret();
   if (secret === "") throw new Error("Stripe is not connected yet.");
   const allowedOrigin = allowedCheckoutOrigin(origin);
 
-  const customer = validateCustomer(customerInput);
-  const priced = await priceCart(lines, { code, email: customer.email });
+  const priced = await priceCart(lines, { code, email });
   const stripe = new Stripe(secret);
+  const knownEmail = String(email ?? "").trim().toLowerCase();
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
-    customer_email: customer.email,
+    ...(knownEmail ? { customer_email: knownEmail } : {}),
+    customer_creation: "always",
+    billing_address_collection: "auto",
     success_url: `${allowedOrigin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${allowedOrigin}/checkout?canceled=1`,
+    cancel_url: `${allowedOrigin}/cart?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
     phone_number_collection: { enabled: true },
     metadata: {
-      customer_name: customer.name,
-      customer_phone: customer.phone ?? "",
-      notes: customer.notes ?? "",
-      line1: customer.line1,
-      line2: customer.line2 ?? "",
-      city: customer.city,
-      state: customer.state,
-      postal: customer.postal,
-      country: customer.country,
       cart: priced.items.map((item) => `${item.id}:${item.quantity}`).join(","),
-      coupon: priced.discountCode ?? "",
+      coupon: code ? String(code).trim().toUpperCase() : "",
       expected_total: String(cents(priced.total)),
       marketing_opt_in: marketingOptIn ? "1" : "0",
       marketing_consent_at: marketingOptIn ? new Date().toISOString() : "",
     },
-    line_items: [
-      ...priced.items.map((item) => ({
-        quantity: 1,
-        price_data: {
-          currency: "usd",
-          unit_amount: cents(item.lineTotal),
-          product_data: { name: item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name },
-        },
-      })),
-      ...(priced.shipping > 0
-        ? [
-            {
-              quantity: 1,
-              price_data: {
-                currency: "usd",
-                unit_amount: cents(priced.shipping),
-                product_data: { name: "Shipping" },
-              },
-            },
-          ]
-        : []),
-    ],
+    line_items: checkoutLineItems(priced),
   });
 
   if (!session.url) throw new Error("Stripe did not return a checkout link.");
@@ -385,18 +374,18 @@ export async function fulfillStripeSession(sessionId: string): Promise<OrderReco
 
   const cart = parseCartMetadata(session.metadata?.cart || "");
   const shippingDetails = session.collected_information?.shipping_details;
-  const address = shippingDetails?.address;
+  const address = shippingDetails?.address ?? session.customer_details?.address;
   const customer = validateCustomer({
-    name: shippingDetails?.name || session.metadata?.customer_name || "Customer",
+    name: shippingDetails?.name || session.customer_details?.name || "Customer",
     email: session.customer_details?.email || session.customer_email || "",
-    phone: session.customer_details?.phone || session.metadata?.customer_phone || "",
-    line1: address?.line1 || session.metadata?.line1 || "",
-    line2: address?.line2 || session.metadata?.line2 || "",
-    city: address?.city || session.metadata?.city || "",
-    state: address?.state || session.metadata?.state || "",
-    postal: address?.postal_code || session.metadata?.postal || "",
-    country: address?.country || session.metadata?.country || "US",
-    notes: session.metadata?.notes || "",
+    phone: session.customer_details?.phone || "",
+    line1: address?.line1 || "",
+    line2: address?.line2 || "",
+    city: address?.city || "",
+    state: address?.state || "",
+    postal: address?.postal_code || "",
+    country: address?.country || "US",
+    notes: "",
   });
   const priced = await priceCart(cart, {
     code: session.metadata?.coupon || "",

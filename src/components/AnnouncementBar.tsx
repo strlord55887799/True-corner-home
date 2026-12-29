@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SignupForm } from "@/components/SignupForm";
-import { BUNDLE_BANNER, offerBanner } from "@/lib/seasonal-copy";
+import { BUNDLE_BANNER } from "@/lib/seasonal-copy";
 import { readStore, writeStore } from "@/lib/signup-client";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -14,14 +14,13 @@ function shippingOnly(pathname: string): boolean {
 }
 
 export function AnnouncementBar({ shippingLabel }: { shippingLabel: string }) {
+  void shippingLabel;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [banner, setBanner] = useState(shippingLabel);
   const plain = shippingOnly(pathname);
 
   useEffect(() => {
-    setBanner(offerBanner());
     const hideUntil = Number(readStore("tch-banner-hide-until") || "0");
     setHidden(hideUntil > Date.now() || readStore("tch-subscribed") === "1");
   }, [pathname]);
@@ -35,8 +34,7 @@ export function AnnouncementBar({ shippingLabel }: { shippingLabel: string }) {
   if (plain || hidden) {
     return (
       <div className="bg-forest px-4 py-2 text-center text-sm text-paper">
-        <p>{banner}</p>
-        <p className="mt-1">{bundleLine}</p>
+        <p>{bundleLine}</p>
       </div>
     );
   }
@@ -45,8 +43,7 @@ export function AnnouncementBar({ shippingLabel }: { shippingLabel: string }) {
     <div className="bg-forest px-4 py-2 text-paper">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-2 text-center text-sm sm:flex-row">
         <div>
-          <p>{banner}</p>
-          <p className="mt-1">{bundleLine}</p>
+          <p>{bundleLine}</p>
         </div>
         <button type="button" className="rounded-full bg-paper px-3 py-1 text-forest" onClick={() => setOpen((value) => !value)}>
           Get email updates

@@ -36,9 +36,11 @@ export function MetaCartParams() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ items: parseMetaProducts(params.get("products") ?? ""), coupon: normalized }),
     }).then(async (response) => {
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; message?: string };
       if (!response.ok) {
         setMessage(data.error || "That discount code is not valid.");
+      } else if (data.message) {
+        setMessage(data.message);
       } else {
         setMessage(`Discount code ${normalized} will be applied at checkout.`);
       }

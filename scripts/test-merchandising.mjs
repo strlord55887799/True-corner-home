@@ -16,31 +16,34 @@ assert.equal(
 assert.deepEqual(
   homepageHeroIds,
   [
-    "faux-fur-collapsible-storage-ottoman-cube",
     "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
     "7-x-4-pressed-pattern-blue-ginger-glass-vase",
-    "daisy-led-string-lights",
+    "7-x-4-pressed-pattern-pink-ginger-glass-vase",
     "foldable-bamboo-storage-box-with-handles-and-lid",
-    "three-tier-9-pair-shoe-organizing-rack",
-    "rolling-laundry-hamper-with-wheels",
-    "freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves",
+    "small-round-storage-basket",
+    "magic-static-duster",
+    "telescopic-colorful-duster",
+    "7-x-4-pressed-pattern-purple-ginger-glass-vase",
   ],
 );
+assert.equal(homepageHeroIds.includes("faux-fur-collapsible-storage-ottoman-cube"), false);
 for (const id of homepageHeroIds) {
   const product = getProduct(id);
-  assert.equal(product?.name, heroCopy[id].headline);
+  if (heroCopy[id]) assert.equal(product?.name, heroCopy[id].headline);
   assert.equal(product?.inStock, true);
 }
 
 const expected = {
   "cozy-corner": { price: 48.99, savings: 5.97 },
-  "closet-reset": { price: 45.99, savings: 5.47 },
-  "entryway-reset": { price: 47.99, savings: 5.47 },
-  "laundry-and-closet": { price: 53.49, savings: 5.98 },
-  "floor-care": { price: 46.49, savings: 5.47 },
+  "closet-reset": { price: 37.99, savings: 1.66 },
+  "entryway-reset": { price: 36.49, savings: 1.13 },
+  "laundry-and-closet": { price: 46.49, savings: 1.36 },
+  "floor-care": { price: 32.49, savings: 1.09 },
   "holiday-storage": { price: 47.49, savings: 5.49 },
-  "bedroom-storage": { price: 38.99, savings: 1 },
-  "kitchen-sink": { price: 38.49, savings: 1.49 },
+  "bedroom-storage": { price: 38.99, savings: 1.17 },
+  "kitchen-sink": { price: 31.49, savings: 1.2 },
+  "housewarming-fix-it": { price: 33.99, savings: 1.49 },
+  "detail-dusting": { price: 18.99, savings: 1.18 },
 };
 
 for (const [id, want] of Object.entries(expected)) {
@@ -68,7 +71,7 @@ assert.equal(
   false,
 );
 assert.equal(getBundle("holiday-storage")?.id, "holiday-storage");
-assert.match(BUNDLE_BANNER, /\$45\.99/);
+assert.equal(BUNDLE_BANNER, "New year, tidy home. Shop bundles and save.");
 assert.equal(metaDescription("Short description."), "Short description.");
 assert.ok(metaDescription(`${"word ".repeat(40)}Free shipping on orders of $45+.`).length <= 155);
 

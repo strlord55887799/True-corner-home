@@ -28,7 +28,7 @@ export function welcomeEmailText(unsubscribeUrl: string): string {
     "",
     `Shop: ${siteUrl()}/shop`,
     "",
-    "WELCOME10 is valid once per new customer. It cannot be combined with bundle prices or other offers.",
+    "WELCOME10 is valid once per new customer. First orders only. Excludes bundles and sale-priced items. It cannot be combined with other offers.",
     "",
     "True Corner Home",
     "",
