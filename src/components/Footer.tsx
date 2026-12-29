@@ -14,8 +14,9 @@ export function Footer() {
           <p className="font-medium">Shop</p>
           <div className="mt-3 flex flex-col gap-2 text-paper/85">
             <Link href="/shop">All products</Link>
-            <Link href="/shop?category=Tools">Tools</Link>
-            <Link href="/shop?category=Organization">Organization</Link>
+            <Link href="/shop?category=Hardware%20%26%20Tools">Hardware & Tools</Link>
+            <Link href="/shop?category=Home%20Decor">Home Decor</Link>
+            <Link href="/shop?category=Lighting">Lighting</Link>
             <Link href="/tips">Builder Tips</Link>
           </div>
         </div>

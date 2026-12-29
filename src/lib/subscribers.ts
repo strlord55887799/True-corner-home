@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { getProduct, money } from "./catalog";
 import { sql } from "./db";
 import { sendShopEmail } from "./mail";
 import { siteUrl } from "./site";
@@ -13,6 +14,12 @@ export type Subscriber = {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function welcomeLine(id: string): string {
+  const product = getProduct(id);
+  if (!product) return `- ${id}`;
+  return `- ${product.name} (${money(product.price)})`;
+}
+
 export function welcomeEmailText(unsubscribeUrl: string): string {
   return [
     "Hello,",
@@ -20,10 +27,10 @@ export function welcomeEmailText(unsubscribeUrl: string): string {
     "Welcome to True Corner Home. We're a small shop in Cedar Lake, Indiana, carrying organization products and simple DIY supplies for everyday rooms.",
     "",
     "If you're starting with one area of your home, these are a few places to begin:",
-    "- Freestanding Entryway Coat Rack Organizer With Shoe Storage Shelves ($28.99)",
-    "- 25\" X 14.5\" Black Metal Hanging Jewelry And Accessory Organizer ($9.99)",
-    "- Microfiber Cleaning Cloths 5pk 15x11in Multipurpose Washable Reusable Jhook/ Wrap Card ($5.99)",
-    "- 28-Piece Picture Hanging Kit with Level (2 Kits) ($15.99)",
+    welcomeLine("freestanding-entryway-coat-rack-organizer-with-shoe-storage-shelves"),
+    welcomeLine("25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer"),
+    welcomeLine("microfiber-cleaning-cloths-5pk-15x11in-multipurpose-washable-reusable-jhook-wrap-card"),
+    welcomeLine("picture-hanging-kit"),
     "",
     "Free shipping on orders of $45.00 or more. Orders under $45.00 have a $5.99 shipping charge.",
     "",

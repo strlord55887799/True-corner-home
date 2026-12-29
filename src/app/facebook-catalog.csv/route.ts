@@ -5,7 +5,7 @@ import { SITE_NAME, absoluteUrl, csvEscape, siteUrl } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand"];
+  const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand", "identifier_exists"];
   const catalogItems = [
     ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
     ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
@@ -20,7 +20,8 @@ export function GET() {
       `${product.price.toFixed(2)} USD`,
       `${siteUrl()}${product.path}`,
       absoluteUrl(product.image),
-      SITE_NAME,
+      ("brand" in product && product.brand) || SITE_NAME,
+      "no",
     ]
       .map(csvEscape)
       .join(","),

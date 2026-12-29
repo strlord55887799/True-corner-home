@@ -44,7 +44,12 @@ export function pageMetadata(options: {
 export function googleCategory(category: string): string {
   switch (category) {
     case "Tools":
+    case "Hardware & Tools":
       return "Hardware > Tools";
+    case "Lighting":
+      return "Home & Garden > Lighting";
+    case "Home Decor":
+      return "Home & Garden > Decor";
     case "Kitchen":
       return "Home & Garden > Kitchen & Dining";
     case "Storage":
