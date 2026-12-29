@@ -50,7 +50,9 @@ export default async function CheckoutSuccessPage({
         {order.marketing_opt_in ? (
           <p className="mt-3 text-sm">Thanks for joining our email list. We&apos;ll send you home tips and offers from True Corner Home.</p>
         ) : null}
-        {showPrompt && sessionId ? <ThankYouSignup sessionId={sessionId} maskedEmail={maskedEmail} /> : null}
+        {showPrompt && order.access_token ? (
+          <ThankYouSignup orderId={order.id} token={order.access_token} maskedEmail={maskedEmail} />
+        ) : null}
         <Link href={orderConfirmationPath(order)} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
           View order
         </Link>

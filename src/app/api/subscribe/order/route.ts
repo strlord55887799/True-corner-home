@@ -1,13 +1,19 @@
-import { fulfillStripeSession } from "@/lib/checkout";
+import { getOrderForConfirmation } from "@/lib/checkout";
+import { allowRequest } from "@/lib/rate-limit";
 import { subscribeEmail } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { sessionId?: string };
-    const order = await fulfillStripeSession(String(body.sessionId ?? ""));
-    if (order.status !== "paid") throw new Error("Payment is not complete yet.");
+    if (!(await allowRequest("subscribe-order:global", 20, 10 * 60 * 1000))) {
+      return Response.json({ error: "Please wait a few minutes and try again." }, { status: 429 });
+    }
+    const body = (await request.json()) as { orderId?: string; token?: string };
+    const order = await getOrderForConfirmation(String(body.orderId ?? ""), String(body.token ?? ""));
+    if (!order || order.status !== "paid") {
+      return Response.json({ error: "Could not save that email." }, { status: 400 });
+    }
     await subscribeEmail(order.customer_email, "thank_you", { resubscribe: true });
     return Response.json({ ok: true });
   } catch (error) {

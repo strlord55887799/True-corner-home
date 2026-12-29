@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 
-export function ThankYouSignup({ sessionId, maskedEmail }: { sessionId: string; maskedEmail: string }) {
+export function ThankYouSignup({
+  orderId,
+  token,
+  maskedEmail,
+}: {
+  orderId: string;
+  token: string;
+  maskedEmail: string;
+}) {
   const [status, setStatus] = useState("");
   const [hidden, setHidden] = useState(false);
 
@@ -32,7 +40,7 @@ export function ThankYouSignup({ sessionId, maskedEmail }: { sessionId: string; 
             const response = await fetch("/api/subscribe/order", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ sessionId }),
+              body: JSON.stringify({ orderId, token }),
             });
             if (!response.ok) {
               setStatus("We couldn't save your email. Please check the address and try again.");

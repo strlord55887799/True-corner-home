@@ -25,7 +25,9 @@ Builder Tips articles live in `data/articles.json`.
 
 ## Payments
 
-The shop runs in demo mode until `STRIPE_SECRET_KEY` is set. Demo orders are saved and no card is charged.
+Production checkout requires `STRIPE_SECRET_KEY`. If that key is missing, checkout shows an error and records no order.
+
+Local demo checkout stays available only when `NODE_ENV` is not `production` and `ALLOW_DEMO_CHECKOUT` is `1` or `true`. Demo orders are saved and no card is charged.
 
 To take real payments, add a Stripe secret key for the published app. After the key is in place, checkout sends customers to Stripe Checkout.
 

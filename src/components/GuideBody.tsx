@@ -13,18 +13,22 @@ function renderInline(text: string): ReactNode[] {
       nodes.push(<strong key={key}>{renderInline(match[1])}</strong>);
     } else if (match[2] && match[3]) {
       const href = match[3];
-      const external = href.startsWith("http");
-      nodes.push(
-        external ? (
+      const safe = href.startsWith("/") || href.startsWith("https://") || href.startsWith("http://");
+      if (!safe) {
+        nodes.push(match[2]);
+      } else if (href.startsWith("http")) {
+        nodes.push(
           <a key={key} href={href} className="text-forest underline">
             {match[2]}
-          </a>
-        ) : (
+          </a>,
+        );
+      } else {
+        nodes.push(
           <Link key={key} href={href} className="text-forest underline">
             {match[2]}
-          </Link>
-        ),
-      );
+          </Link>,
+        );
+      }
     }
     key += 1;
     last = match.index + match[0].length;
