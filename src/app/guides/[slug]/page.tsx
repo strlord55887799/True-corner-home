@@ -35,6 +35,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     author: { "@type": "Organization", name: SITE_NAME },
     publisher: { "@type": "Organization", name: SITE_NAME },
     mainEntityOfPage: absoluteUrl(`/guides/${guide.slug}`),
+    ...(guide.date ? { datePublished: guide.date } : {}),
   };
 
   return (
@@ -46,6 +47,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </Link>
       </p>
       <h1 className="mt-2 font-serif text-4xl text-forest">{guide.title}</h1>
+      {guide.date ? <p className="mt-2 text-sm text-muted">{guide.date}</p> : null}
       <GuideBody markdown={guide.markdown} />
       <Link href="/guides" className="mt-8 inline-block text-forest underline">
         All guides

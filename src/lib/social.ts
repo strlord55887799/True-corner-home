@@ -1,4 +1,4 @@
-export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61598186461270";
+export const FACEBOOK_URL = "https://www.facebook.com/truecornerhome";
 
 export type SocialLink = {
   name: "Facebook" | "Instagram";
