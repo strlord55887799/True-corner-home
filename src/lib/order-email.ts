@@ -4,7 +4,7 @@ import { sql } from "./db";
 import type { OrderRecord } from "./checkout";
 
 const OWNER_EMAIL = "danmitchell085@gmail.com";
-const DEFAULT_FROM = "True Corner Home <beth.t@example.com>";
+const DEFAULT_FROM = "onboarding@resend.dev";
 
 export function orderEmailSubject(orderId: string): string {
   return `True Corner Home new order ${orderId}`;
@@ -61,7 +61,7 @@ export async function notifyOwnerOfPaidOrder(order: OrderRecord): Promise<void> 
         "idempotency-key": order.id,
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM,
+        from: DEFAULT_FROM,
         to: [OWNER_EMAIL],
         subject: orderEmailSubject(order.id),
         text: orderEmailBody(order),
