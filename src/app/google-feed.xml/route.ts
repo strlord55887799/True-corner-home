@@ -1,4 +1,5 @@
 import { bundles, products, store } from "@/lib/catalog";
+import { feedId } from "@/lib/feed-ids";
 import { SITE_NAME, SITE_URL, absoluteUrl, googleCategory, xmlEscape } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export function GET() {
     .map((product) => {
       const link = `${SITE_URL}${product.path}`;
       return `    <item>
-      <g:id>${xmlEscape(product.id)}</g:id>
+      <g:id>${xmlEscape(feedId(product.id))}</g:id>
       <title>${xmlEscape(product.name)}</title>
       <description>${xmlEscape(product.description)}</description>
       <link>${xmlEscape(link)}</link>

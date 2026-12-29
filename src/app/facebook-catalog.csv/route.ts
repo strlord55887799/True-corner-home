@@ -1,4 +1,5 @@
 import { bundles, products } from "@/lib/catalog";
+import { feedId } from "@/lib/feed-ids";
 import { SITE_NAME, SITE_URL, absoluteUrl, csvEscape } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export function GET() {
   ];
   const rows = catalogItems.map((product) =>
     [
-      product.id,
+      feedId(product.id),
       product.name,
       product.description,
       product.inStock ? "in stock" : "out of stock",
