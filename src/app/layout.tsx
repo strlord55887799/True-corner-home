@@ -43,6 +43,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <meta name="google-site-verification" content="AQprABNa6WtdGJczKdEMB7PioxKTRoPc7GPEv67qZes" />
+      </head>
       <body className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
         <CartProvider>
           <AnnouncementBar />
