@@ -49,15 +49,20 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ items: lines, customer }),
       });
-      const data = (await response.json()) as { error?: string; url?: string; orderId?: string };
+      const data = (await response.json()) as {
+        error?: string;
+        url?: string;
+        orderId?: string;
+        accessToken?: string;
+      };
       if (!response.ok) throw new Error(data.error || "Checkout failed.");
       if (data.url) {
         window.location.href = data.url;
         return;
       }
-      if (data.orderId) {
+      if (data.orderId && data.accessToken) {
         clear();
-        router.push(`/order/${data.orderId}`);
+        router.push(`/order/${data.orderId}?token=${encodeURIComponent(data.accessToken)}`);
         return;
       }
       throw new Error("Checkout did not finish.");

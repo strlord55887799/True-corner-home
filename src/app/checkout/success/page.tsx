@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fulfillStripeSession } from "@/lib/checkout";
+import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function CheckoutSuccessPage({
         <h1 className="font-serif text-4xl text-forest">Thank you</h1>
         <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>
         <p className="mt-2">Total {money(order.total_cents / 100)}</p>
-        <Link href={`/order/${order.id}`} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
+        <Link href={orderConfirmationPath(order)} className="mt-6 inline-block rounded-full bg-forest px-4 py-2 text-paper">
           View order
         </Link>
       </div>

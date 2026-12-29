@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
+import { allowRequest, clientKey } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
+    if (!allowRequest(`contact:${clientKey(request)}`, 6, 10 * 60 * 1000)) {
+      return Response.json({ error: "Please wait a few minutes and try again." }, { status: 429 });
+    }
+
     const body = (await request.json()) as { name?: string; email?: string; message?: string };
     const name = String(body.name ?? "").trim();
     const email = String(body.email ?? "").trim().toLowerCase();
