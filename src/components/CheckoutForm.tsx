@@ -16,6 +16,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
   const [email, setEmail] = useState("");
   const [quote, setQuote] = useState<{ subtotal: number; discount: number; shipping: number; total: number; discountCode: string | null } | null>(null);
   const [quoteError, setQuoteError] = useState("");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   useEffect(() => {
     try {
@@ -63,7 +64,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: lines, customer, coupon }),
+        body: JSON.stringify({ items: lines, customer, coupon, marketingOptIn }),
       });
       const data = (await response.json()) as {
         error?: string;
@@ -190,6 +191,26 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
             className="mt-1 w-full rounded-xl border border-line px-3 py-2"
           />
         </label>
+        <div className="rounded-xl border border-line p-3 text-sm">
+          <p className="font-medium">Stay in touch with True Corner Home</p>
+          <p className="mt-1 text-muted">Get home tips, new arrivals, and email-only offers. Your order updates will arrive either way.</p>
+          <label className="mt-2 flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(event) => setMarketingOptIn(event.target.checked)}
+              className="mt-1"
+            />
+            <span>Yes, email me tips and offers from True Corner Home.</span>
+          </label>
+          <p className="mt-2 text-xs text-muted">
+            This is optional. By checking this box, you agree to receive marketing emails from True Corner Home after your purchase. Unsubscribe anytime using the link in any email. See our{" "}
+            <Link href="/privacy" className="underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </div>
         <Field name="phone" label="Phone (optional)" type="tel" autoComplete="tel" />
         <Field name="line1" label="Street address" autoComplete="address-line1" required />
         <Field name="line2" label="Apartment, suite (optional)" autoComplete="address-line2" />

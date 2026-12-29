@@ -1,0 +1,31 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { SignupForm } from "@/components/SignupForm";
+
+function hidden(pathname: string): boolean {
+  return (
+    pathname === "/cart" ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/order/") ||
+    pathname === "/unsubscribe"
+  );
+}
+
+export function FooterSignup() {
+  const pathname = usePathname();
+  if (hidden(pathname)) return null;
+  return (
+    <section id="footer-signup" className="border-t border-line bg-paper">
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <h2 className="font-serif text-2xl text-forest">Save 10% on your first order</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Get your welcome code, new arrivals, and simple ideas for every room. WELCOME10 is for first orders and excludes bundles.
+        </p>
+        <div className="mt-4 max-w-md">
+          <SignupForm source="footer" buttonLabel="Send my 10% off" />
+        </div>
+      </div>
+    </section>
+  );
+}

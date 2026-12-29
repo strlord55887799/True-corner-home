@@ -47,7 +47,11 @@ function queueSync(id: string): void {
   });
 }
 
-export async function subscribeEmail(emailInput: string, sourceInput = "site"): Promise<void> {
+export async function subscribeEmail(
+  emailInput: string,
+  sourceInput = "site",
+  options: { resubscribe?: boolean } = {},
+): Promise<void> {
   const email = emailInput.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 120) throw new Error("Enter a valid email.");
   const source = SOURCES.has(sourceInput) ? sourceInput : "site";
@@ -62,9 +66,12 @@ export async function subscribeEmail(emailInput: string, sourceInput = "site"): 
       [`sub_${randomUUID()}`, email, randomBytes(24).toString("hex"), source, CONSENT_VERSION],
     );
     subscriber = rows[0];
-  } else if (subscriber.unsubscribed_at) {
+  } else if (subscriber.unsubscribed_at && !options.resubscribe) {
     return;
   } else {
+    if (subscriber.unsubscribed_at && options.resubscribe) {
+      await sql("update subscribers set unsubscribed_at = null where id = $1", [subscriber.id]);
+    }
     await markSubscriberSyncPending(subscriber.id);
   }
 
@@ -118,6 +125,13 @@ export async function suppressSubscriberEmail(emailInput: string): Promise<void>
      where email = $1`,
     [email],
   );
+}
+
+export async function subscriberStatus(emailInput: string): Promise<"active" | "unsubscribed" | "none"> {
+  const email = emailInput.trim().toLowerCase();
+  const rows = await sql<{ unsubscribed_at: string | null }>("select unsubscribed_at from subscribers where email = $1", [email]);
+  if (!rows[0]) return "none";
+  return rows[0].unsubscribed_at ? "unsubscribed" : "active";
 }
 
 export async function listActiveSubscribers(): Promise<Subscriber[]> {

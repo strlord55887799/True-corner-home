@@ -10,7 +10,12 @@ export async function POST(request: Request) {
       return Response.json({ error: "Please wait a few minutes and try checkout again." }, { status: 429 });
     }
 
-    const body = (await request.json()) as { items?: CartLineInput[]; customer?: CustomerInput; coupon?: string };
+    const body = (await request.json()) as {
+      items?: CartLineInput[];
+      customer?: CustomerInput;
+      coupon?: string;
+      marketingOptIn?: boolean;
+    };
     const items = body.items ?? [];
     const customer = body.customer ?? ({} as CustomerInput);
     const email = String(customer.email ?? "").trim().toLowerCase();
@@ -24,7 +29,7 @@ export async function POST(request: Request) {
     }
 
     const origin = request.headers.get("origin") ?? "";
-    const session = await createStripeCheckout(items, customer, origin, body.coupon);
+    const session = await createStripeCheckout(items, customer, origin, body.coupon, body.marketingOptIn === true);
     return Response.json({ url: session.url, mode: "stripe" });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Checkout failed.";
