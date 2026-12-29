@@ -41,7 +41,6 @@ export const metadata: Metadata = {
   alternates: home.alternates,
   openGraph: home.openGraph,
   twitter: home.twitter,
-  other: { "p:domain_verify": "9ed79354cff0b7db154d9202c869311b" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -49,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <head>
         <meta name="google-site-verification" content="AQprABNa6WtdGJczKdEMB7PioxKTRoPc7GPEv67qZes" />
+        <meta name="p:domain_verify" content="9ed79354cff0b7db154d9202c869311b" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
