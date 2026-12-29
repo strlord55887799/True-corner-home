@@ -33,7 +33,6 @@ export type Bundle = {
 export type StoreSettings = {
   name: string;
   tagline: string;
-  location: string;
   shippingFlatRate: number;
   freeShippingOver: number;
 };

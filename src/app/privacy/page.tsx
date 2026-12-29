@@ -18,17 +18,12 @@ export default function PrivacyPage() {
           True Corner Home collects the information needed to fill an order, answer a message, or save an email signup:
           name, email, shipping address, optional phone number, and the items you buy.
         </p>
-        <p>
-          Cart contents stay in your browser until checkout. Orders and contact messages are stored so the shop owner
-          can fulfill them and reply.
-        </p>
+        <p>Cart contents stay in your browser until checkout. Orders and contact messages are stored so we can fill them and reply.</p>
         <p>
           If you sign up for marketing email, True Corner Home stores your email address and uses Resend to send
           marketing messages. You can unsubscribe with the link in any marketing email.
         </p>
-        <p>
-          Card payments are processed by Stripe. True Corner Home never stores card numbers.
-        </p>
+        <p>Card payments are processed by Stripe. True Corner Home never stores card numbers.</p>
         {adsEnabled || analyticsEnabled ? (
           <p>
             {adsEnabled
@@ -40,12 +35,8 @@ export default function PrivacyPage() {
               : null}
           </p>
         ) : null}
-        <p>
-          The shop does not sell customer information. Order details are visible only to the shop owner after sign-in.
-        </p>
-        <p>
-          To ask about an order or request a correction, use the contact page and include the email used at checkout.
-        </p>
+        <p>True Corner Home does not sell customer information.</p>
+        <p>To ask about an order or request a correction, use the contact page and include the email used at checkout.</p>
       </div>
     </div>
   );

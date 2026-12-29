@@ -1,6 +1,5 @@
 const FALLBACK_SITE_URL = "https://true-corner-home.apps.grok.bot";
 export const SITE_NAME = "True Corner Home";
-export const CONTACT_EMAIL = "danmitchell085@gmail.com";
 
 export function siteUrl(): string {
   const value = process.env.SITE_URL?.trim().replace(/\/$/, "") ?? "";

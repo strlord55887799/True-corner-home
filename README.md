@@ -1,6 +1,6 @@
 # True Corner Home
 
-Online shop for True Corner Home in Cedar Lake, Indiana.
+Online shop for True Corner Home.
 
 ## Edit products and prices
 
@@ -31,7 +31,7 @@ Local demo checkout stays available only when `NODE_ENV` is not `production` and
 
 To take real payments, add a Stripe secret key for the published app. After the key is in place, checkout sends customers to Stripe Checkout.
 
-Paid Stripe orders email the shop owner at `danmitchell085@gmail.com`. The subject starts with `True Corner Home new order` followed by the order id. Sending uses Resend and the `RESEND_API_KEY` app secret. If the email fails, the order is still saved.
+Paid Stripe orders email the shop owner. The subject starts with `True Corner Home new order` followed by the order id. Sending uses Resend and the `RESEND_API_KEY` app secret. If the email fails, the order is still saved.
 
 ## Owner orders
 
