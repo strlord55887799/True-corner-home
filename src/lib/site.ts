@@ -17,11 +17,13 @@ export function pageMetadata(options: {
   description: string;
   path: string;
   image?: string;
+  absoluteTitle?: boolean;
+  type?: "website" | "article";
 }) {
   const image = absoluteUrl(options.image || "/og.jpg");
   const url = absoluteUrl(options.path);
   return {
-    title: options.title,
+    title: options.absoluteTitle ? { absolute: options.title } : options.title,
     description: options.description,
     alternates: { canonical: url },
     openGraph: {
@@ -29,7 +31,7 @@ export function pageMetadata(options: {
       description: options.description,
       url,
       siteName: SITE_NAME,
-      type: "website" as const,
+      type: options.type ?? "website",
       images: [{ url: image, alt: options.title }],
     },
     twitter: {

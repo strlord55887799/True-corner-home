@@ -5,7 +5,8 @@ import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustBadges } from "@/components/TrustBadges";
 import { getProduct, money, products, relatedProducts } from "@/lib/catalog";
-import { SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site";
+import { categoryPath } from "@/lib/category-seo";
+import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return products.map((product) => ({ id: product.id }));
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: product.description,
     path: `/product/${product.id}`,
     image: product.image,
+    type: "website",
   });
 }
 
@@ -28,25 +30,63 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const product = getProduct(id);
   if (!product) notFound();
   const related = relatedProducts(product);
+  const categoryHref = categoryPath(product.category, product.subcategory);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     image: absoluteUrl(product.image),
     description: product.description,
-    brand: { "@type": "Brand", name: SITE_NAME },
+    sku: product.id,
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     offers: {
       "@type": "Offer",
       priceCurrency: "USD",
       price: product.price.toFixed(2),
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: absoluteUrl(`/product/${product.id}`),
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: product.price >= 45 ? "0.00" : "5.99",
+          currency: "USD",
+        },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "US",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 30,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/ReturnShippingFees",
+      },
     },
+  };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${siteUrl()}/shop` },
+      { "@type": "ListItem", position: 2, name: product.category, item: `${siteUrl()}${categoryPath(product.category)}` },
+      { "@type": "ListItem", position: 3, name: product.name, item: absoluteUrl(`/product/${product.id}`) },
+    ],
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
+        <Link href="/shop" className="text-forest underline">
+          Shop
+        </Link>
+        {" › "}
+        <Link href={categoryHref} className="text-forest underline">
+          {product.subcategory || product.category}
+        </Link>
+      </nav>
       <div className="grid gap-8 md:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-paper">
           <Image
@@ -59,7 +99,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           />
         </div>
         <div>
-          <p className="text-sm uppercase tracking-wide text-muted">{product.category}</p>
+          <p className="text-sm uppercase tracking-wide text-muted">
+            <Link href={categoryHref} className="hover:text-forest">
+              {product.category}
+            </Link>
+          </p>
           {product.bestSeller ? (
             <p className="mt-2 inline-block rounded-full bg-forest px-3 py-1 text-xs font-medium text-paper">Best Seller</p>
           ) : null}

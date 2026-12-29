@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { categoryPages } from "@/lib/category-seo";
 import { store } from "@/lib/catalog";
 
 export function Footer() {
+  const categories = categoryPages.filter((page) => page.category && !page.subcategory);
   return (
     <footer className="mt-16 border-t border-line bg-forest text-paper">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
@@ -14,9 +16,12 @@ export function Footer() {
           <p className="font-medium">Shop</p>
           <div className="mt-3 flex flex-col gap-2 text-paper/85">
             <Link href="/shop">All products</Link>
-            <Link href="/shop?category=Hardware%20%26%20Tools">Hardware & Tools</Link>
-            <Link href="/shop?category=Home%20Decor">Home Decor</Link>
-            <Link href="/shop?category=Lighting">Lighting</Link>
+            {categories.map((page) => (
+              <Link key={page.path} href={page.path}>
+                {page.h1}
+              </Link>
+            ))}
+            <Link href="/guides">Guides</Link>
             <Link href="/tips">Builder Tips</Link>
           </div>
         </div>
