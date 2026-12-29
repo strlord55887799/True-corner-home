@@ -33,8 +33,10 @@ Set these for Production, and for Preview if preview deployments should use the 
 | `SITE_URL` | `https://truecornerhome.com` after the domain is attached. Until then, use the Vercel URL, for example `https://true-corner-home.vercel.app`. No trailing slash. |
 | `DATABASE_URL` | Postgres connection string |
 | `STRIPE_SECRET_KEY` | Live or test Stripe secret key |
-| `RESEND_API_KEY` | Resend API key |
+| `RESEND_API_KEY` | Resend API key with permission to send email and manage contacts |
 | `RESEND_FROM` | A sender Resend accepts. `onboarding@resend.dev` works only for the Resend account owner's address until a domain is verified. |
+| `RESEND_AUDIENCE_ID` | Optional. Resend audience/segment id. Defaults to `f078c4e0-1b88-4792-a6ff-708959ab376d`. |
+| `RESEND_WEBHOOK_SECRET` | Svix signing secret for `https://truecornerhome.com/api/resend/webhook`. |
 | `OWNER_PASSWORD` | Password for `/orders` and `/promo` |
 | `SESSION_SECRET` | Long random string used to sign the owner cookie |
 | `NEXT_PUBLIC_GOOGLE_ADS_ID` | Optional. Google Ads tag ID in the form `AW-XXXXXXXXX`. Leave unset to load no Ads tag. |
