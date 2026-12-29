@@ -1,5 +1,5 @@
 import { createStripeCheckout, placeDemoOrder, type CartLineInput, type CustomerInput } from "@/lib/checkout";
-import { paymentsMode } from "@/lib/payments";
+import { CHECKOUT_UNAVAILABLE, paymentsMode } from "@/lib/payments";
 import { allowRequest } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +23,13 @@ export async function POST(request: Request) {
       return Response.json({ error: "Please wait a few minutes and try checkout again." }, { status: 429 });
     }
 
-    if (paymentsMode() === "demo") {
+    const mode = paymentsMode();
+    if (mode === "demo") {
       const order = await placeDemoOrder(items, customer, body.coupon);
       return Response.json({ orderId: order.id, accessToken: order.access_token, mode: "demo" });
+    }
+    if (mode !== "stripe") {
+      return Response.json({ error: CHECKOUT_UNAVAILABLE }, { status: 503 });
     }
 
     const origin = request.headers.get("origin") ?? "";

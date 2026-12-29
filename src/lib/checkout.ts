@@ -5,7 +5,7 @@ import { sql } from "./db";
 import { allocateDiscount, jan10Active, normalizeCode } from "./discounts";
 import { allowedCheckoutOrigin } from "./origin";
 import { notifyOwnerOfPaidOrder } from "./order-email";
-import { paymentsMode, stripeSecret } from "./payments";
+import { CHECKOUT_UNAVAILABLE, paymentsMode, stripeSecret } from "./payments";
 import { subscribeEmail } from "./subscribers";
 
 export type CartLineInput = {
@@ -285,7 +285,7 @@ export async function placeDemoOrder(
   code?: string,
 ): Promise<OrderRecord> {
   if (paymentsMode() !== "demo") {
-    throw new Error("Demo checkout is off while Stripe is connected.");
+    throw new Error(stripeSecret() ? "Demo checkout is off while Stripe is connected." : CHECKOUT_UNAVAILABLE);
   }
   const customer = validateCustomer(customerInput);
   const priced = await priceCart(lines, { code, email: customer.email });
