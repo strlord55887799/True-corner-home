@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { GoogleTags } from "@/components/GoogleTags";
 import { Header } from "@/components/Header";
 import { SignupPopup } from "@/components/SignupPopup";
+import { money, store } from "@/lib/catalog";
 import { SITE_NAME, pageMetadata, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -79,7 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
         <GoogleTags />
         <CartProvider>
-          <AnnouncementBar />
+          <AnnouncementBar shippingLabel={`Free shipping on orders of ${money(store.freeShippingOver)} or more.`} />
           <DemoBanner />
           <Header />
           <main>{children}</main>
