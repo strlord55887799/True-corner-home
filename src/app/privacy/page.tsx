@@ -23,6 +23,10 @@ export default function PrivacyPage() {
           can fulfill them and reply.
         </p>
         <p>
+          If you sign up for marketing email, True Corner Home stores your email address and uses Resend to send
+          marketing messages. You can unsubscribe with the link in any marketing email.
+        </p>
+        <p>
           Card payments are processed by Stripe. True Corner Home never stores card numbers.
         </p>
         {adsEnabled || analyticsEnabled ? (
