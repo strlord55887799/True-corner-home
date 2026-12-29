@@ -1,11 +1,11 @@
-import { bundles, products } from "@/lib/catalog";
+import { bundles, products, store } from "@/lib/catalog";
 import { feedId } from "@/lib/feed-ids";
 import { SITE_NAME, absoluteUrl, csvEscape, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand", "identifier_exists"];
+  const header = ["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand", "identifier_exists", "shipping"];
   const catalogItems = [
     ...products.map((product) => ({ ...product, path: `/product/${product.id}` })),
     ...bundles.map((bundle) => ({ ...bundle, path: `/bundle/${bundle.id}` })),
@@ -22,6 +22,7 @@ export function GET() {
       absoluteUrl(product.image),
       ("brand" in product && product.brand) || SITE_NAME,
       "no",
+      `${product.price >= store.freeShippingOver ? "0.00" : store.shippingFlatRate.toFixed(2)} USD`,
     ]
       .map(csvEscape)
       .join(","),

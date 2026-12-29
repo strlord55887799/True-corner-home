@@ -55,7 +55,22 @@ export type Sellable = {
 
 export const store = catalog.store as StoreSettings;
 export const products = catalog.products as Product[];
-export const bundles = catalog.bundles as Bundle[];
+
+export function bundleItemTotal(productIds: string[]): number {
+  return Math.round(productIds.reduce((sum, id) => sum + (getProduct(id)?.price ?? 0), 0) * 100) / 100;
+}
+
+export function bundlePriceFromItems(productIds: string[]): number {
+  const targetCents = Math.floor(bundleItemTotal(productIds) * 0.9 * 100 + 1e-6);
+  let priceCents = targetCents;
+  while (priceCents > 0 && priceCents % 100 !== 49 && priceCents % 100 !== 99) priceCents -= 1;
+  return priceCents / 100;
+}
+
+export const bundles = (catalog.bundles as Bundle[]).map((bundle) => ({
+  ...bundle,
+  price: bundlePriceFromItems(bundle.productIds),
+}));
 
 export function money(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);

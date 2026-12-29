@@ -19,7 +19,7 @@ export function GET() {
       <link>${xmlEscape(link)}</link>
       <g:image_link>${xmlEscape(absoluteUrl(product.image))}</g:image_link>
       <g:price>${product.price.toFixed(2)} USD</g:price>
-      <g:availability>${product.inStock ? "in_stock" : "out_of_stock"}</g:availability>
+      <g:availability>${product.inStock ? "in stock" : "out of stock"}</g:availability>
       <g:condition>new</g:condition>
       <g:brand>${xmlEscape(("brand" in product && product.brand) || SITE_NAME)}</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
@@ -27,7 +27,7 @@ export function GET() {
       <g:shipping>
         <g:country>US</g:country>
         <g:service>Standard</g:service>
-        <g:price>${store.shippingFlatRate.toFixed(2)} USD</g:price>
+        <g:price>${(product.price >= store.freeShippingOver ? 0 : store.shippingFlatRate).toFixed(2)} USD</g:price>
       </g:shipping>
     </item>`;
     })

@@ -14,8 +14,7 @@ export default function ShippingPage() {
       <h1 className="font-serif text-4xl text-forest">Shipping & returns</h1>
       <div className="mt-6 space-y-4 leading-7">
         <p>
-          Orders ship from the {store.location} area. Most in-stock orders leave within 1 to 3 business days.
-          Delivery in the continental United States usually takes 3 to 7 business days after that.
+          Ships from our fulfillment partner, typically delivered in 3–7 business days.
         </p>
         <p>
           Free shipping on orders of {money(store.freeShippingOver)} or more. Orders under{" "}
