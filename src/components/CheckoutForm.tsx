@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useMemo, useState } from "react";
+import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useCart } from "./CartProvider";
 import { getSellable, money, shippingFor, store } from "@/lib/catalog";
 
@@ -16,6 +16,15 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
   const [email, setEmail] = useState("");
   const [quote, setQuote] = useState<{ subtotal: number; discount: number; shipping: number; total: number; discountCode: string | null } | null>(null);
   const [quoteError, setQuoteError] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("tch-checkout-coupon");
+      if (saved) setCoupon(saved);
+    } catch {
+      // A blocked session store just leaves the coupon field empty.
+    }
+  }, []);
 
   const items = useMemo(
     () =>
