@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "./CartProvider";
 import { money } from "@/lib/money";
 
@@ -27,7 +28,13 @@ export function MiniCart() {
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [drawerTop, setDrawerTop] = useState(64);
+  const [mounted, setMounted] = useState(false);
+  const [desktopPos, setDesktopPos] = useState<{ top: number; right: number } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open || !ready) return;
@@ -55,8 +62,39 @@ export function MiniCart() {
 
   useEffect(() => {
     if (!open) return;
-    const header = document.querySelector("header");
-    if (header) setDrawerTop(Math.round(header.getBoundingClientRect().bottom));
+    function place() {
+      const button = buttonRef.current;
+      if (!button || window.innerWidth < 640) {
+        setDesktopPos(null);
+        return;
+      }
+      const rect = button.getBoundingClientRect();
+      setDesktopPos({
+        top: Math.round(rect.bottom + 8),
+        right: Math.round(window.innerWidth - rect.right),
+      });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    if (window.innerWidth < 640) document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -94,9 +132,108 @@ export function MiniCart() {
     }
   }
 
+  const drawer =
+    open && mounted
+      ? createPortal(
+          <>
+            <button
+              type="button"
+              aria-label="Close cart"
+              className="fixed inset-0 z-50 bg-ink/40 sm:bg-transparent"
+              onClick={close}
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cart"
+              className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col overflow-y-auto border-b border-line bg-paper px-4 py-4 text-ink shadow-lg sm:inset-x-auto sm:h-auto sm:max-h-[calc(100vh-5rem)] sm:w-80 sm:rounded-2xl sm:border sm:p-3"
+              style={desktopPos ? { top: desktopPos.top, right: desktopPos.right } : undefined}
+            >
+              <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
+                <p className="font-medium">Cart</p>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-sm text-forest"
+                  onClick={close}
+                >
+                  Close
+                </button>
+              </div>
+              {lines.length === 0 ? (
+                <p className="text-sm">Your cart is empty.</p>
+              ) : loading ? (
+                <div className="space-y-2" aria-hidden="true">
+                  <div className="h-4 animate-pulse rounded bg-line" />
+                  <div className="h-4 animate-pulse rounded bg-line" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-line" />
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <ul className="space-y-3 text-sm">
+                    {lines.map((line) => {
+                      const item = byId.get(line.id);
+                      if (!item) return null;
+                      return (
+                        <li key={line.id} className="flex items-start justify-between gap-3">
+                          <span className="line-clamp-2 min-w-0">
+                            {item.name} × {line.quantity}
+                          </span>
+                          <span className="shrink-0">{money(item.price * line.quantity)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {upsells.length > 0 ? (
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted">You may also like</p>
+                      <ul className="mt-2 space-y-2">
+                        {upsells.map((item) => (
+                          <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
+                            <span className="line-clamp-2 min-w-0">
+                              {item.name} · {money(item.price)}
+                            </span>
+                            <button
+                              type="button"
+                              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-3 text-forest underline"
+                              onClick={() => add(item.id)}
+                            >
+                              Add
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+              {error ? <p className="mt-3 text-sm text-clay">{error}</p> : null}
+              {lines.length > 0 ? (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => void checkout()}
+                  className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper disabled:opacity-60"
+                >
+                  {pending ? "Starting checkout…" : "Checkout"}
+                </button>
+              ) : null}
+              <Link
+                href="/cart"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-forest px-3 py-2 text-center text-sm font-medium text-forest"
+                onClick={close}
+              >
+                View cart
+              </Link>
+            </div>
+          </>,
+          document.body,
+        )
+      : null;
+
   return (
     <div className="relative">
       <button
+        ref={buttonRef}
         type="button"
         className="inline-flex min-h-11 items-center rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper"
         aria-expanded={open}
@@ -110,78 +247,7 @@ export function MiniCart() {
       >
         Cart{count > 0 ? ` (${count})` : ""}
       </button>
-      {open ? (
-        <div
-          className="fixed inset-x-0 top-[var(--drawer-top)] z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line bg-paper px-4 py-4 text-ink shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:max-h-none sm:w-80 sm:rounded-2xl sm:border sm:p-3"
-          style={{ ["--drawer-top" as string]: `${drawerTop}px` }}
-        >
-          {lines.length === 0 ? (
-            <p className="text-sm">Your cart is empty.</p>
-          ) : loading ? (
-            <div className="space-y-2" aria-hidden="true">
-              <div className="h-4 animate-pulse rounded bg-line" />
-              <div className="h-4 animate-pulse rounded bg-line" />
-              <div className="h-4 w-2/3 animate-pulse rounded bg-line" />
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <ul className="space-y-3 text-sm">
-                {lines.map((line) => {
-                  const item = byId.get(line.id);
-                  if (!item) return null;
-                  return (
-                    <li key={line.id} className="flex items-start justify-between gap-3">
-                      <span className="line-clamp-2 min-w-0">
-                        {item.name} × {line.quantity}
-                      </span>
-                      <span className="shrink-0">{money(item.price * line.quantity)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {upsells.length > 0 ? (
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted">You may also like</p>
-                  <ul className="mt-2 space-y-2">
-                    {upsells.map((item) => (
-                      <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="line-clamp-2 min-w-0">
-                          {item.name} · {money(item.price)}
-                        </span>
-                        <button
-                          type="button"
-                          className="inline-flex min-h-11 shrink-0 items-center text-forest underline"
-                          onClick={() => add(item.id)}
-                        >
-                          Add
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          )}
-          {error ? <p className="mt-3 text-sm text-clay">{error}</p> : null}
-          {lines.length > 0 ? (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => void checkout()}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper disabled:opacity-60"
-            >
-              {pending ? "Starting checkout…" : "Checkout"}
-            </button>
-          ) : null}
-          <Link
-            href="/cart"
-            className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-forest px-3 py-2 text-center text-sm font-medium text-forest"
-            onClick={close}
-          >
-            View cart
-          </Link>
-        </div>
-      ) : null}
+      {drawer}
     </div>
   );
 }
