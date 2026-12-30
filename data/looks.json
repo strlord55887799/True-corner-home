@@ -1,0 +1,49 @@
+{
+  "packagingOnlyProductIds": [
+    "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf",
+    "30-3-tall-three-tier-wood-corner-shelving-unit",
+    "32-tall-three-level-bamboo-wood-shelf-organizing-unit",
+    "stackable-adjustable-50-pair-shoe-racks",
+    "daisy-led-string-lights",
+    "rolling-laundry-hamper-with-wheels",
+    "3-piece-mesh-laundry-wash-bag-set-with-zipper-for-washing-and-drying-machines"
+  ],
+  "looks": [
+    {
+      "id": "warm-wood-retreat",
+      "name": "Warm Wood Retreat",
+      "anchorBundleId": "cozy-corner",
+      "productIds": [
+        "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf",
+        "30-3-tall-three-tier-wood-corner-shelving-unit",
+        "32-tall-three-level-bamboo-wood-shelf-organizing-unit"
+      ],
+      "headline": "A quiet corner for sitting and reading",
+      "copy": "Set the blue glass vase and daisy lights on a wood corner shelf beside the faux fur ottoman. Add a bamboo bench for another place to sit."
+    },
+    {
+      "id": "tidy-laundry-closet",
+      "name": "Tidy Laundry and Closet",
+      "anchorBundleId": "laundry-and-closet",
+      "productIds": [
+        "stackable-adjustable-50-pair-shoe-racks",
+        "pantrymate-3-tier-steel-culinary-bedroom-rolling-cart-w-chrome-finish",
+        "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf"
+      ],
+      "headline": "A place for laundry, shoes, and everyday supplies",
+      "copy": "Sort and carry laundry with the rolling hamper, and keep shoes on a rack that holds up to 50 pairs. Use the rolling cart for detergent and small supplies."
+    },
+    {
+      "id": "after-holiday-storage",
+      "name": "After-Holiday Storage",
+      "anchorBundleId": "holiday-storage",
+      "productIds": [
+        "30-3-tall-three-tier-wood-corner-shelving-unit",
+        "32-tall-three-level-bamboo-wood-shelf-organizing-unit",
+        "pantrymate-3-tier-steel-culinary-bedroom-rolling-cart-w-chrome-finish"
+      ],
+      "headline": "Pack away the holidays, keep the room in order",
+      "copy": "Store the tree and wreath in their bags, and use shelves for smaller decorations. The rolling cart moves lights and small items between rooms."
+    }
+  ]
+}
