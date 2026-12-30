@@ -98,7 +98,7 @@ export function CartView() {
             <div className="mt-2 flex items-center gap-2">
               <button
                 type="button"
-                className="h-9 w-9 rounded-full border border-line"
+                className="h-11 w-11 rounded-full border border-line"
                 onClick={() => setQuantity(line.id, line.quantity - 1)}
                 aria-label={`Decrease ${line.item.name}`}
               >
@@ -107,13 +107,13 @@ export function CartView() {
               <span>{line.quantity}</span>
               <button
                 type="button"
-                className="h-9 w-9 rounded-full border border-line"
+                className="h-11 w-11 rounded-full border border-line"
                 onClick={() => setQuantity(line.id, line.quantity + 1)}
                 aria-label={`Increase ${line.item.name}`}
               >
                 +
               </button>
-              <button type="button" className="ml-auto text-sm text-clay" onClick={() => remove(line.id)}>
+              <button type="button" className="ml-auto inline-flex min-h-11 items-center text-sm text-clay" onClick={() => remove(line.id)}>
                 Remove
               </button>
             </div>

@@ -17,12 +17,17 @@ type Upsell = {
   price: number;
 };
 
+const COUPON_KEY = "tch-checkout-coupon";
+
 export function MiniCart() {
   const { lines, count, ready, add } = useCart();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<CartItem[]>([]);
   const [upsells, setUpsells] = useState<Upsell[]>([]);
   const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [drawerTop, setDrawerTop] = useState(64);
 
   useEffect(() => {
     if (!open || !ready) return;
@@ -48,13 +53,52 @@ export function MiniCart() {
     };
   }, [open, ready, lines]);
 
+  useEffect(() => {
+    if (!open) return;
+    const header = document.querySelector("header");
+    if (header) setDrawerTop(Math.round(header.getBoundingClientRect().bottom));
+  }, [open]);
+
   const byId = new Map(items.map((item) => [item.id, item]));
+
+  function close() {
+    document.body.dataset.cartOpen = "";
+    setOpen(false);
+  }
+
+  async function checkout() {
+    let coupon = "";
+    try {
+      coupon = sessionStorage.getItem(COUPON_KEY) ?? "";
+    } catch {
+      coupon = "";
+    }
+    if (coupon.trim().toUpperCase() === "WELCOME10") {
+      window.location.href = "/cart";
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ items: lines, coupon }),
+      });
+      const data = (await response.json()) as { error?: string; url?: string };
+      if (!response.ok || !data.url) throw new Error(data.error || "Checkout failed.");
+      window.location.href = data.url;
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Checkout failed.");
+      setPending(false);
+    }
+  }
 
   return (
     <div className="relative">
       <button
         type="button"
-        className="rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper"
+        className="inline-flex min-h-11 items-center rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper"
         aria-expanded={open}
         onClick={() =>
           setOpen((value) => {
@@ -67,7 +111,10 @@ export function MiniCart() {
         Cart{count > 0 ? ` (${count})` : ""}
       </button>
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-paper p-3 text-ink shadow-lg">
+        <div
+          className="fixed inset-x-0 top-[var(--drawer-top)] z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line bg-paper px-4 py-4 text-ink shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:max-h-none sm:w-80 sm:rounded-2xl sm:border sm:p-3"
+          style={{ ["--drawer-top" as string]: `${drawerTop}px` }}
+        >
           {lines.length === 0 ? (
             <p className="text-sm">Your cart is empty.</p>
           ) : loading ? (
@@ -78,16 +125,16 @@ export function MiniCart() {
             </div>
           ) : (
             <div className="space-y-3">
-              <ul className="space-y-1 text-sm">
+              <ul className="space-y-3 text-sm">
                 {lines.map((line) => {
                   const item = byId.get(line.id);
                   if (!item) return null;
                   return (
-                    <li key={line.id} className="flex justify-between gap-2">
-                      <span className="truncate">
+                    <li key={line.id} className="flex items-start justify-between gap-3">
+                      <span className="line-clamp-2 min-w-0">
                         {item.name} × {line.quantity}
                       </span>
-                      <span>{money(item.price * line.quantity)}</span>
+                      <span className="shrink-0">{money(item.price * line.quantity)}</span>
                     </li>
                   );
                 })}
@@ -98,10 +145,14 @@ export function MiniCart() {
                   <ul className="mt-2 space-y-2">
                     {upsells.map((item) => (
                       <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="truncate">
+                        <span className="line-clamp-2 min-w-0">
                           {item.name} · {money(item.price)}
                         </span>
-                        <button type="button" className="text-forest underline" onClick={() => add(item.id)}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-11 shrink-0 items-center text-forest underline"
+                          onClick={() => add(item.id)}
+                        >
                           Add
                         </button>
                       </li>
@@ -111,13 +162,21 @@ export function MiniCart() {
               ) : null}
             </div>
           )}
+          {error ? <p className="mt-3 text-sm text-clay">{error}</p> : null}
+          {lines.length > 0 ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => void checkout()}
+              className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-forest px-3 py-2 text-sm font-medium text-paper disabled:opacity-60"
+            >
+              {pending ? "Starting checkout…" : "Checkout"}
+            </button>
+          ) : null}
           <Link
             href="/cart"
-            className="mt-3 block rounded-full bg-forest px-3 py-2 text-center text-sm font-medium text-paper"
-            onClick={() => {
-              document.body.dataset.cartOpen = "";
-              setOpen(false);
-            }}
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-forest px-3 py-2 text-center text-sm font-medium text-forest"
+            onClick={close}
           >
             View cart
           </Link>

@@ -115,11 +115,11 @@ export function CartCheckout({
           }}
           className="w-full rounded-full border border-line px-3 py-2 text-sm"
         />
-        <button type="button" className="rounded-full border border-forest px-3 py-2 text-sm text-forest" onClick={() => void applyCode()}>
+        <button type="button" className="inline-flex min-h-11 items-center rounded-full border border-forest px-3 py-2 text-sm text-forest" onClick={() => void applyCode()}>
           Apply
         </button>
       </div>
-      <p className="mt-2 text-xs text-muted">Doesn&apos;t apply to bundles or sale-priced items.</p>
+      <p className="mt-2 text-xs text-muted">This code doesn&apos;t apply to bundles or sale-priced items.</p>
       {coupon.trim().toUpperCase() === "WELCOME10" ? (
         <label className="mt-3 block text-sm">
           Email for WELCOME10

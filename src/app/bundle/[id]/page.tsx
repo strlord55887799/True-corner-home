@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { BundleCollage } from "@/components/BundleCollage";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleSavingsText, bundles, getBundle, getProduct, money } from "@/lib/catalog";
+import { bundleCollageImages, bundleSavingsText, bundles, getBundle, getProduct, money } from "@/lib/catalog";
 import { SITE_NAME, absoluteUrl, pageMetadata, siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -72,7 +72,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
       <div className="grid gap-8 md:grid-cols-2">
       <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-paper">
         <BundleCollage
-          images={included.map((product) => product?.image).filter((image): image is string => Boolean(image))}
+          images={bundleCollageImages(bundle.productIds)}
           alt={bundle.name}
         />
       </div>
