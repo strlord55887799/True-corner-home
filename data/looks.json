@@ -1,49 +1,76 @@
 {
-  "packagingOnlyProductIds": [
-    "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf",
-    "30-3-tall-three-tier-wood-corner-shelving-unit",
-    "32-tall-three-level-bamboo-wood-shelf-organizing-unit",
-    "stackable-adjustable-50-pair-shoe-racks",
+  "hiddenImageIds": [
+    "faux-fur-collapsible-storage-ottoman-cube",
+    "picture-hanging-kit",
+    "dual-mode-white-led-flashlight-and-lantern",
+    "1-pack-40w-replacement-benchmark-ii-led-a19-e26-light-bulb-in-cool-white-color",
+    "100-piece-12-cable-ties",
     "daisy-led-string-lights",
     "rolling-laundry-hamper-with-wheels",
     "3-piece-mesh-laundry-wash-bag-set-with-zipper-for-washing-and-drying-machines"
   ],
+  "featuredTodayIds": [
+    "7-x-4-pressed-pattern-blue-ginger-glass-vase",
+    "magic-static-duster",
+    "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
+    "telescopic-colorful-duster",
+    "small-round-storage-basket",
+    "over-sized-micro-mink-sherpa-blankets-grey-60-x-72"
+  ],
   "looks": [
     {
-      "id": "warm-wood-retreat",
-      "name": "Warm Wood Retreat",
+      "id": "soft-home-corner",
+      "name": "Soft Home Corner",
       "anchorBundleId": "cozy-corner",
+      "coverImage": "/products/7-x-4-pressed-pattern-blue-ginger-glass-vase.jpg",
       "productIds": [
-        "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf",
-        "30-3-tall-three-tier-wood-corner-shelving-unit",
-        "32-tall-three-level-bamboo-wood-shelf-organizing-unit"
+        "over-sized-micro-mink-sherpa-blankets-grey-60-x-72",
+        "white-mink-touch-luxury-robes-one-size",
+        "6ft-12-hook-black-freestanding-metal-coat-rack"
       ],
-      "headline": "A quiet corner for sitting and reading",
-      "copy": "Set the blue glass vase and daisy lights on a wood corner shelf beside the faux fur ottoman. Add a bamboo bench for another place to sit."
+      "alsoHandyIds": [
+        "small-round-storage-basket",
+        "magic-static-duster",
+        "telescopic-colorful-duster"
+      ],
+      "headline": "A soft, quiet corner for reading",
+      "copy": "Keep a gray sherpa blanket nearby and set the blue glass vase beside a small storage basket. Hang a white robe or a coat on the black metal rack."
     },
     {
       "id": "tidy-laundry-closet",
       "name": "Tidy Laundry and Closet",
       "anchorBundleId": "laundry-and-closet",
+      "coverImage": "/products/foldable-bamboo-storage-box-with-handles-and-lid.jpg",
       "productIds": [
-        "stackable-adjustable-50-pair-shoe-racks",
+        "folding-x-frame-laundry-bin-hampers-w-double-labeled-compartment",
         "pantrymate-3-tier-steel-culinary-bedroom-rolling-cart-w-chrome-finish",
-        "34-x-11-5-x-19-4-wood-bamboo-bench-with-organizing-shelf"
+        "6ft-12-hook-black-freestanding-metal-coat-rack",
+        "white-mink-touch-luxury-robes-one-size"
       ],
-      "headline": "A place for laundry, shoes, and everyday supplies",
-      "copy": "Sort and carry laundry with the rolling hamper, and keep shoes on a rack that holds up to 50 pairs. Use the rolling cart for detergent and small supplies."
+      "alsoHandyIds": [
+        "25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer",
+        "small-round-storage-basket",
+        "magic-static-duster"
+      ],
+      "headline": "A place for laundry, clothes, and everyday supplies",
+      "copy": "Separate lights and darks in the double-compartment laundry bin, and use the rolling cart for detergent. Hang coats and accessories within easy reach."
     },
     {
       "id": "after-holiday-storage",
       "name": "After-Holiday Storage",
       "anchorBundleId": "holiday-storage",
+      "coverImage": "/products/christmas-tree-storage-bags.jpg",
       "productIds": [
-        "30-3-tall-three-tier-wood-corner-shelving-unit",
-        "32-tall-three-level-bamboo-wood-shelf-organizing-unit",
-        "pantrymate-3-tier-steel-culinary-bedroom-rolling-cart-w-chrome-finish"
+        "pantrymate-3-tier-steel-culinary-bedroom-rolling-cart-w-chrome-finish",
+        "6ft-12-hook-black-freestanding-metal-coat-rack"
+      ],
+      "alsoHandyIds": [
+        "small-round-storage-basket",
+        "7-x-4-pressed-pattern-blue-ginger-glass-vase",
+        "telescopic-colorful-duster"
       ],
       "headline": "Pack away the holidays, keep the room in order",
-      "copy": "Store the tree and wreath in their bags, and use shelves for smaller decorations. The rolling cart moves lights and small items between rooms."
+      "copy": "Store the Christmas tree and wreath in their bags, and use a small basket for small decorations. The rolling cart moves lights and other small items between rooms."
     }
   ]
 }

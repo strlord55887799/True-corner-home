@@ -4,16 +4,19 @@ export type Look = {
   id: string;
   name: string;
   anchorBundleId: string;
+  coverImage: string;
   productIds: string[];
+  alsoHandyIds: string[];
   headline: string;
   copy: string;
 };
 
-export const packagingOnlyProductIds = new Set(looksFile.packagingOnlyProductIds);
+export const hiddenImageIds = new Set(looksFile.hiddenImageIds);
+export const featuredTodayIds = looksFile.featuredTodayIds;
 export const looks = looksFile.looks as Look[];
 
 export function showsProductPhoto(productId: string): boolean {
-  return !packagingOnlyProductIds.has(productId);
+  return !hiddenImageIds.has(productId);
 }
 
 export function shortProductLine(description: string): string {

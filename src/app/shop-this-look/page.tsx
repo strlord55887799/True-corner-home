@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { BundleCollage } from "@/components/BundleCollage";
 import { LookProductCard } from "@/components/LookProductCard";
 import { getBundle, getProduct, money } from "@/lib/catalog";
-import { looks, showsProductPhoto } from "@/lib/looks";
+import { featuredTodayIds, looks, showsProductPhoto } from "@/lib/looks";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -14,19 +15,35 @@ export const metadata = pageMetadata({
 });
 
 export default function ShopThisLookPage() {
+  const featured = featuredTodayIds.map((id) => getProduct(id)).filter((product) => product != null);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-serif text-4xl text-forest">Shop this look</h1>
       <p className="mt-3 max-w-2xl text-muted">Three room looks. Start with the bundle, then add a piece that fits.</p>
-      <div className="mt-8 space-y-12">
+
+      <section className="mt-8">
+        <h2 className="font-serif text-3xl text-forest">Featured today</h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {featured.map((product) => (
+            <LookProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-12 space-y-12">
         {looks.map((look) => {
           const bundle = getBundle(look.anchorBundleId);
           if (!bundle) return null;
+          const coverAllowed =
+            look.coverImage &&
+            bundle.productIds.some((id) => getProduct(id)?.image === look.coverImage && showsProductPhoto(id));
           const collageImages = bundle.productIds
             .map((id) => getProduct(id))
             .filter((product) => product && showsProductPhoto(product.id))
             .map((product) => product!.image);
           const pairings = look.productIds.map((id) => getProduct(id)).filter((product) => product != null);
+          const handy = look.alsoHandyIds.map((id) => getProduct(id)).filter((product) => product != null);
 
           return (
             <section key={look.id} id={look.id} className="scroll-mt-24">
@@ -36,7 +53,17 @@ export default function ShopThisLookPage() {
 
               <article className="mt-5 overflow-hidden rounded-2xl border border-line bg-paper">
                 <Link href={`/bundle/${bundle.id}`} className="relative block aspect-[4/3] bg-cream sm:aspect-[2/1]">
-                  <BundleCollage images={collageImages} alt={bundle.name} />
+                  {coverAllowed ? (
+                    <Image
+                      src={look.coverImage}
+                      alt={bundle.name}
+                      fill
+                      className="object-contain"
+                      sizes="(max-width: 768px) 100vw, 70vw"
+                    />
+                  ) : (
+                    <BundleCollage images={collageImages} alt={bundle.name} />
+                  )}
                 </Link>
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -58,6 +85,13 @@ export default function ShopThisLookPage() {
               <h3 className="mt-6 font-serif text-2xl text-forest">Pair with</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {pairings.map((product) => (
+                  <LookProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              <h3 className="mt-6 font-serif text-2xl text-forest">Also handy</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+                {handy.map((product) => (
                   <LookProductCard key={product.id} product={product} />
                 ))}
               </div>
