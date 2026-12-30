@@ -89,6 +89,13 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 py-6">
+        <Link href="/shop-this-look" className="block rounded-2xl border border-line bg-paper p-5">
+          <h2 className="font-serif text-2xl text-forest">Shop this look</h2>
+          <p className="mt-2 text-sm text-muted">Three room looks, each with a bundle and a few pieces to pair with it.</p>
+        </Link>
+      </section>
+
       {bundles.length > 0 ? (
         <section className="mx-auto max-w-6xl px-4 py-10">
           <h2 className="font-serif text-3xl text-forest">Bundles</h2>

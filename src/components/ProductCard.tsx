@@ -1,29 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
-import { bundleSavingsText, getProduct, money, type Bundle, type Product } from "@/lib/catalog";
+import { bundleCollageImages, bundleSavingsText, money, type Bundle, type Product } from "@/lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
 import { BundleCollage } from "./BundleCollage";
+import { ProductPhoto } from "./ProductPhoto";
 
 export function ProductCard({ item, priority = false }: { item: Product | Bundle; priority?: boolean }) {
   const href = "productIds" in item ? `/bundle/${item.id}` : `/product/${item.id}`;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
-      <Link href={href} className="relative block aspect-square bg-cream">
+      <Link href={href} className="relative flex aspect-square items-center justify-center bg-cream">
         {"productIds" in item ? (
-          <BundleCollage
-            images={item.productIds.map((id) => getProduct(id)?.image).filter((image): image is string => Boolean(image))}
-            alt={item.name}
-          />
+          <BundleCollage images={bundleCollageImages(item.productIds)} alt={item.name} />
         ) : (
-          <Image
-            src={item.image}
-            alt={item.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 640px) 50vw, 33vw"
-            priority={priority}
-            loading={priority ? "eager" : "lazy"}
-          />
+          <ProductPhoto src={item.image} alt={item.name} priority={priority} sizes="(max-width: 640px) 50vw, 33vw" />
         )}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-2 sm:gap-3 sm:p-4">
@@ -50,7 +39,7 @@ export function ProductCard({ item, priority = false }: { item: Product | Bundle
         <p className="hidden line-clamp-3 text-sm text-muted sm:block">{item.description}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <AddToCartButton id={item.id} inStock={item.inStock} />
-          <Link href={href} className="text-sm text-forest underline-offset-2 hover:underline">
+          <Link href={href} className="inline-flex min-h-11 items-center text-sm text-forest underline-offset-2 hover:underline">
             Details
           </Link>
         </div>

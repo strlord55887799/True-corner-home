@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { ProductPhoto } from "@/components/ProductPhoto";
 import { ProductCard } from "@/components/ProductCard";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { TrustBadges } from "@/components/TrustBadges";
@@ -95,7 +95,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 pb-24 md:pb-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 pb-32 md:pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
@@ -108,15 +108,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </Link>
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-paper">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-            priority
-          />
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-line bg-paper">
+          <ProductPhoto src={product.image} alt={product.name} priority sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
         <div>
           <p className="text-sm uppercase tracking-wide text-muted">
@@ -148,7 +141,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           ) : null}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <AddToCartButton id={product.id} inStock={product.inStock} />
-            <Link href="/cart" className="text-sm text-forest underline">
+            <Link href="/cart" className="inline-flex min-h-11 items-center text-sm text-forest underline">
               View cart
             </Link>
           </div>

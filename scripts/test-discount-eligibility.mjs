@@ -21,7 +21,7 @@ const mixed = applyEligibleDiscount(
 assert.equal(mixed.discountCents, Math.round(eligible.price * 100 * CODE_DISCOUNT_RATE));
 assert.equal(mixed.shares[0], mixed.discountCents);
 assert.equal(mixed.shares[1], 0);
-assert.equal(mixed.message, "Code doesn't apply to sale-priced items");
+assert.equal(mixed.message, "This code doesn't apply to bundles or sale-priced items.");
 
 const bundle = getBundle("cozy-corner");
 assert.ok(bundle);
@@ -33,7 +33,7 @@ const withBundle = applyEligibleDiscount(
 assert.equal(withBundle.shares[0], 0);
 assert.equal(withBundle.shares[1], Math.round(eligible.price * 100 * CODE_DISCOUNT_RATE));
 assert.equal(withBundle.shares[2], 0);
-assert.equal(withBundle.message, "Code doesn't apply to sale-priced items");
+assert.equal(withBundle.message, "This code doesn't apply to bundles or sale-priced items.");
 
 const screwdriver = getProduct("screwdriver-set");
 assert.equal(screwdriver?.noDiscount, true);
@@ -44,7 +44,7 @@ const allExcluded = applyEligibleDiscount(
 );
 assert.equal(allExcluded.discountCents, 0);
 assert.deepEqual(allExcluded.shares, [0, 0]);
-assert.equal(allExcluded.message, "Code doesn't apply to sale-priced items");
+assert.equal(allExcluded.message, "This code doesn't apply to bundles or sale-priced items.");
 
 assert.equal(CODE_DISCOUNT_RATE, 0.1);
 assert.equal(MIN_MARGIN_AFTER_DISCOUNT, 0.25);

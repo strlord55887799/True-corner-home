@@ -32,7 +32,7 @@ export function Header() {
           <MiniCart />
           <button
             type="button"
-            className="rounded-full border border-line px-3 py-2 text-sm md:hidden"
+            className="inline-flex min-h-11 items-center rounded-full border border-line px-3 py-2 text-sm md:hidden"
             aria-expanded={open}
             aria-label="Open menu"
             onClick={() => setOpen((value) => !value)}
