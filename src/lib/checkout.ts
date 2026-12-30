@@ -339,6 +339,13 @@ export async function createStripeCheckout(
     cancel_url: `${allowedOrigin}/cart?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
     phone_number_collection: { enabled: true },
+    consent_collection: { promotions: "auto" },
+    after_expiration: {
+      recovery: {
+        enabled: true,
+        allow_promotion_codes: false,
+      },
+    },
     metadata: {
       cart: priced.items.map((item) => `${item.id}:${item.quantity}`).join(","),
       coupon: code ? String(code).trim().toUpperCase() : "",

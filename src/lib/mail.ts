@@ -11,6 +11,7 @@ export async function sendShopEmail(options: {
   html?: string;
   idempotencyKey: string;
   replyTo?: string;
+  from?: string;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
   if (apiKey === "") {
@@ -24,7 +25,7 @@ export async function sendShopEmail(options: {
       "idempotency-key": options.idempotencyKey,
     },
     body: JSON.stringify({
-      from: mailFrom(),
+      from: options.from?.trim() || mailFrom(),
       to: [options.to],
       subject: options.subject,
       text: options.text,

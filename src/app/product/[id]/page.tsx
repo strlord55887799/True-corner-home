@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { FrequentlyBoughtTogether } from "@/components/FrequentlyBoughtTogether";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { ProductCard } from "@/components/ProductCard";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { TrustBadges } from "@/components/TrustBadges";
-import { bundleSavingsText, bundlesForProduct, getProduct, money, products, relatedProducts } from "@/lib/catalog";
+import { bundleSavingsText, bundlesForProduct, frequentlyBoughtTogether, getProduct, money, products, relatedProducts } from "@/lib/catalog";
 import { categoryPath } from "@/lib/category-seo";
 import { heroCopy } from "@/lib/hero-copy";
 import { productSeo } from "@/lib/product-seo";
@@ -45,6 +46,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (!product) notFound();
   const related = relatedProducts(product);
   const productBundles = bundlesForProduct(product.id);
+  const boughtTogether = frequentlyBoughtTogether(product.id);
   const hero = heroCopy[product.id];
   const description = trimFillerDescription(product.description);
   const details = usefulDetails(product.details);
@@ -154,6 +156,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <TrustBadges />
         </div>
       </div>
+      {boughtTogether ? <FrequentlyBoughtTogether bundle={boughtTogether.bundle} items={boughtTogether.items} /> : null}
       {productBundles.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-serif text-3xl text-forest">Save with a bundle</h2>

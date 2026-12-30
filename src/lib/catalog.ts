@@ -222,6 +222,18 @@ export function bundlesForProduct(productId: string): Bundle[] {
   return listedBundles().filter((bundle) => bundle.productIds.includes(productId));
 }
 
+export function frequentlyBoughtTogether(productId: string): { bundle: Bundle; items: Product[] } | null {
+  const bundle = bundlesForProduct(productId)[0];
+  if (!bundle) return null;
+  const items = bundle.productIds
+    .filter((id) => id !== productId)
+    .map((id) => getProduct(id))
+    .filter((item): item is Product => item != null && item.inStock)
+    .slice(0, 3);
+  if (items.length === 0) return null;
+  return { bundle, items };
+}
+
 export type CartItemView = {
   id: string;
   name: string;

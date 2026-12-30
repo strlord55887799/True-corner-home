@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { fulfillStripeSession } from "@/lib/checkout";
+import { sendAbandonedCheckoutEmail } from "@/lib/checkout-recovery";
 import { stripeSecret } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,16 @@ export async function POST(request: Request) {
         console.error("Stripe webhook fulfillment failed:", error instanceof Error ? error.message : error);
         return Response.json({ error: "Could not record the order" }, { status: 500 });
       }
+    }
+  }
+
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    try {
+      await sendAbandonedCheckoutEmail(new Stripe(secret), session);
+    } catch (error) {
+      console.error("Abandoned checkout email failed:", error instanceof Error ? error.message : error);
+      return Response.json({ error: "Could not send the reminder" }, { status: 500 });
     }
   }
 

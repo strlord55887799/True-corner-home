@@ -22,8 +22,8 @@ export function CartView() {
   const { lines, ready, setQuantity, remove } = useCart();
   const [itemsById, setItemsById] = useState<Record<string, CartItem>>({});
   const [suggestions, setSuggestions] = useState<ShippingSuggestion[]>([]);
-  const [freeShippingOver, setFreeShippingOver] = useState(45);
-  const [shippingFlatRate, setShippingFlatRate] = useState(5.99);
+  const [freeShippingOver, setFreeShippingOver] = useState<number | null>(null);
+  const [shippingFlatRate, setShippingFlatRate] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
 
@@ -61,7 +61,9 @@ export function CartView() {
     };
   }, [ready, lineKey, lines]);
 
-  if (!ready || !loaded) return <p className="mt-6 text-muted">Loading cart…</p>;
+  if (!ready || !loaded || freeShippingOver == null || shippingFlatRate == null) {
+    return <p className="mt-6 text-muted">Loading cart…</p>;
+  }
 
   const items = lines
     .map((line) => {
