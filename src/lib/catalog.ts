@@ -119,6 +119,18 @@ export function cents(amount: number): number {
   return Math.round(amount * 100);
 }
 
+const collageExcludedIds = new Set([
+  "faux-fur-collapsible-storage-ottoman-cube",
+  "daisy-led-string-lights",
+]);
+
+export function bundleCollageImages(productIds: string[]): string[] {
+  return productIds
+    .filter((id) => !collageExcludedIds.has(id))
+    .map((id) => getProduct(id)?.image)
+    .filter((image): image is string => Boolean(image));
+}
+
 export function getProduct(id: string): Product | undefined {
   return products.find((product) => product.id === id);
 }

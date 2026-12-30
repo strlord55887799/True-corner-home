@@ -8,13 +8,13 @@ export function AddToCartButton({ id, inStock }: { id: string; inStock: boolean 
   const [added, setAdded] = useState(false);
 
   if (!inStock) {
-    return <span className="rounded-full bg-line px-3 py-2 text-sm text-muted">Out of stock</span>;
+    return <span className="inline-flex min-h-11 items-center rounded-full bg-line px-3 py-2 text-sm text-muted">Out of stock</span>;
   }
 
   return (
     <button
       type="button"
-      className="rounded-full bg-forest px-4 py-2 text-sm font-medium text-paper"
+      className="inline-flex min-h-11 items-center rounded-full bg-forest px-4 py-2 text-sm font-medium text-paper"
       onClick={() => {
         add(id, 1);
         setAdded(true);

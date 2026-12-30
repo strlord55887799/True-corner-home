@@ -4,7 +4,7 @@ export const CODE_DISCOUNT_RATE = 0.1;
 export const MIN_MARGIN_AFTER_DISCOUNT = 0.25;
 export const PAYMENT_FEE_RATE = 0.029;
 export const PAYMENT_FEE_FIXED = 0.3;
-export const SALE_PRICE_CODE_MESSAGE = "Code doesn't apply to sale-priced items";
+export const SALE_PRICE_CODE_MESSAGE = "This code doesn't apply to bundles or sale-priced items.";
 
 export function codeDiscountRate(code: string): number {
   if (code === "WELCOME10" || code === "JAN10") return CODE_DISCOUNT_RATE;

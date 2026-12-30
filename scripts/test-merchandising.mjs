@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bundleListed, bundleSavings, featuredBundles, featuredProducts, getBundle, getProduct, listedBundles } from "../src/lib/catalog.ts";
+import { bundleCollageImages, bundleListed, bundleSavings, featuredBundles, featuredProducts, getBundle, getProduct, listedBundles } from "../src/lib/catalog.ts";
 import { heroCopy, homepageHeroIds } from "../src/lib/hero-copy.ts";
 import { BUNDLE_BANNER } from "../src/lib/seasonal-copy.ts";
 import { metaDescription } from "../src/lib/site.ts";
@@ -27,6 +27,13 @@ assert.deepEqual(
   ],
 );
 assert.equal(homepageHeroIds.includes("faux-fur-collapsible-storage-ottoman-cube"), false);
+const cozy = getBundle("cozy-corner");
+assert.ok(cozy);
+assert.deepEqual(bundleCollageImages(cozy.productIds), [
+  "/products/7-x-4-pressed-pattern-blue-ginger-glass-vase.jpg",
+  "/products/25-x-14-5-black-metal-hanging-jewelry-and-accessory-organizer.jpg",
+]);
+assert.equal(bundleCollageImages(cozy.productIds).some((image) => image.includes("ottoman") || image.includes("daisy")), false);
 for (const id of homepageHeroIds) {
   const product = getProduct(id);
   if (heroCopy[id]) assert.equal(product?.name, heroCopy[id].headline);
