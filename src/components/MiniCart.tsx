@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "./CartProvider";
+import { FreeShippingProgress } from "./FreeShippingProgress";
+import { displayedCartTotals, type CheckoutQuote } from "@/lib/cart-totals";
 import { money } from "@/lib/money";
 
 type CartItem = {
@@ -30,6 +32,9 @@ export function MiniCart() {
   const [error, setError] = useState("");
   const [mounted, setMounted] = useState(false);
   const [desktopPos, setDesktopPos] = useState<{ top: number; right: number } | null>(null);
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  const [freeShippingOver, setFreeShippingOver] = useState<number | null>(null);
+  const [shippingFlatRate, setShippingFlatRate] = useState<number | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -46,14 +51,55 @@ export function MiniCart() {
       body: JSON.stringify({ lines }),
     })
       .then(async (response) => {
-        const data = (await response.json()) as { items?: CartItem[]; upsells?: Upsell[] };
+        const data = (await response.json()) as {
+          items?: CartItem[];
+          upsells?: Upsell[];
+          freeShippingOver?: number;
+          shippingFlatRate?: number;
+        };
         if (cancelled) return;
         setItems(data.items ?? []);
         setUpsells(data.upsells ?? []);
+        if (data.freeShippingOver) setFreeShippingOver(data.freeShippingOver);
+        if (data.shippingFlatRate) setShippingFlatRate(data.shippingFlatRate);
         setLoading(false);
       })
       .catch(() => {
         if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, ready, lines]);
+
+  useEffect(() => {
+    if (!open || !ready || lines.length === 0) {
+      setQuote(null);
+      return;
+    }
+    let coupon = "";
+    try {
+      coupon = sessionStorage.getItem(COUPON_KEY) ?? "";
+    } catch {
+      coupon = "";
+    }
+    if (!coupon.trim()) {
+      setQuote(null);
+      return;
+    }
+    let cancelled = false;
+    void fetch("/api/checkout/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: lines, coupon }),
+    })
+      .then(async (response) => {
+        const data = (await response.json()) as CheckoutQuote & { error?: string };
+        if (cancelled) return;
+        setQuote(response.ok ? data : null);
+      })
+      .catch(() => {
+        if (!cancelled) setQuote(null);
       });
     return () => {
       cancelled = true;
@@ -98,6 +144,11 @@ export function MiniCart() {
   }, [open]);
 
   const byId = new Map(items.map((item) => [item.id, item]));
+  const merchandise = lines.reduce((sum, line) => sum + (byId.get(line.id)?.price ?? 0) * line.quantity, 0);
+  const totals =
+    freeShippingOver != null && shippingFlatRate != null
+      ? displayedCartTotals(merchandise, quote, freeShippingOver, shippingFlatRate)
+      : null;
 
   function close() {
     document.body.dataset.cartOpen = "";
@@ -183,6 +234,13 @@ export function MiniCart() {
                       );
                     })}
                   </ul>
+                  {totals && freeShippingOver != null ? (
+                    <FreeShippingProgress
+                      compact
+                      subtotal={totals.shippingBasis}
+                      freeShippingOver={freeShippingOver}
+                    />
+                  ) : null}
                   {upsells.length > 0 ? (
                     <div>
                       <p className="text-xs font-medium uppercase tracking-wide text-muted">You may also like</p>
