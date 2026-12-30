@@ -9,6 +9,7 @@ import { allowedCheckoutOrigin } from "./origin";
 import { notifyCustomerOfPaidOrder, notifyOwnerOfPaidOrder } from "./order-email";
 import { CHECKOUT_UNAVAILABLE, paymentsMode, stripeSecret } from "./payments";
 import { subscribeEmail } from "./subscribers";
+import { isConsentCollectionError, stripePromoConsentEnabled } from "./stripe-consent";
 
 export type CartLineInput = {
   id: string;
@@ -330,7 +331,7 @@ export async function createStripeCheckout(
   const stripe = new Stripe(secret);
   const knownEmail = String(email ?? "").trim().toLowerCase();
 
-  const session = await stripe.checkout.sessions.create({
+  const params: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     ...(knownEmail ? { customer_email: knownEmail } : {}),
     customer_creation: "always",
@@ -339,7 +340,7 @@ export async function createStripeCheckout(
     cancel_url: `${allowedOrigin}/cart?canceled=1`,
     shipping_address_collection: { allowed_countries: ["US"] },
     phone_number_collection: { enabled: true },
-    consent_collection: { promotions: "auto" },
+    ...(stripePromoConsentEnabled() ? { consent_collection: { promotions: "auto" as const } } : {}),
     after_expiration: {
       recovery: {
         enabled: true,
@@ -354,7 +355,21 @@ export async function createStripeCheckout(
       marketing_consent_at: marketingOptIn ? new Date().toISOString() : "",
     },
     line_items: checkoutLineItems(priced),
-  });
+  };
+
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.create(params);
+  } catch (error) {
+    if (!params.consent_collection || !isConsentCollectionError(error)) throw error;
+    console.error(
+      "Stripe rejected consent_collection; retrying checkout without it:",
+      error instanceof Error ? error.message : error,
+    );
+    const withoutConsent = { ...params };
+    delete withoutConsent.consent_collection;
+    session = await stripe.checkout.sessions.create(withoutConsent);
+  }
 
   if (!session.url) throw new Error("Stripe did not return a checkout link.");
   return { url: session.url };

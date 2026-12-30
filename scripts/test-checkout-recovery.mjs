@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {
   RECOVERY_CART_URL,
   RECOVERY_SUBJECT,
@@ -10,6 +11,7 @@ import {
   shouldSendRecoveryEmail,
 } from "../src/lib/checkout-recovery.ts";
 import { getProduct } from "../src/lib/catalog.ts";
+import { isConsentCollectionError, stripePromoConsentEnabled } from "../src/lib/stripe-consent.ts";
 
 const optedIn = {
   id: "cs_test_123",
@@ -58,5 +60,33 @@ const html = recoveryEmailHtml({
 });
 assert.equal(html.includes("Return to checkout"), true);
 assert.equal(html.includes("8913 Broadway"), false);
+
+const originalConsent = process.env.STRIPE_PROMO_CONSENT;
+try {
+  delete process.env.STRIPE_PROMO_CONSENT;
+  assert.equal(stripePromoConsentEnabled(), false);
+  process.env.STRIPE_PROMO_CONSENT = "true";
+  assert.equal(stripePromoConsentEnabled(), false);
+  process.env.STRIPE_PROMO_CONSENT = "1";
+  assert.equal(stripePromoConsentEnabled(), true);
+} finally {
+  if (originalConsent === undefined) delete process.env.STRIPE_PROMO_CONSENT;
+  else process.env.STRIPE_PROMO_CONSENT = originalConsent;
+}
+
+assert.equal(
+  isConsentCollectionError(
+    new Error(
+      "To set consent_collection.promotions, please visit https://dashboard.stripe.com/settings/checkout to agree to the Terms of Service.",
+    ),
+  ),
+  true,
+);
+assert.equal(isConsentCollectionError(new Error("No such price")), false);
+
+const checkoutSource = fs.readFileSync(new URL("../src/lib/checkout.ts", import.meta.url), "utf8");
+assert.match(checkoutSource, /stripePromoConsentEnabled\(\) \? \{ consent_collection: \{ promotions: "auto"/);
+assert.match(checkoutSource, /after_expiration: \{\s*recovery: \{\s*enabled: true/s);
+assert.match(checkoutSource, /retrying checkout without it/);
 
 console.log("checkout recovery tests passed");
