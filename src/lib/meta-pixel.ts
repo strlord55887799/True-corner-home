@@ -3,7 +3,8 @@
 export type MetaItem = { id: string; name?: string; price: number; quantity: number };
 type CartInput = { id: string; quantity: number };
 type Fbq = ((...args: unknown[]) => void) & {
-  callMethod?: (...args: unknown[]) => void;
+  callMethod?: (this: unknown, ...args: unknown[]) => void;
+  disablePushState?: boolean;
   queue?: unknown[];
   push?: unknown;
   loaded?: boolean;
@@ -29,12 +30,29 @@ export function initMetaPixel(): boolean {
     const w = window as PixelWindow;
     if (initialized && w.fbq) return true;
     if (!w.fbq) {
+      let pageViews = 0;
       const fbq: Fbq = function (...args: unknown[]) {
-        if (fbq.callMethod) fbq.callMethod(...args);
-        else fbq.queue!.push(args);
+        let repeatedPageView = false;
+        if (args[0] === "track" && args[1] === "PageView") {
+          repeatedPageView = pageViews > 0;
+          pageViews++;
+        }
+        if (fbq.callMethod) {
+          if (repeatedPageView) {
+            // Meta otherwise drops standard PageView events after the first page.
+            fbq.callMethod.call({ allowDuplicatePageViews: true }, ...args);
+          } else {
+            fbq.callMethod(...args);
+          }
+        } else if (repeatedPageView) {
+          // Meta also accepts this standard per-pixel event before its library loads.
+          fbq.queue!.push(["trackSingle", META_PIXEL_ID, "PageView"]);
+        } else {
+          fbq.queue!.push(args);
+        }
       };
-      // Page views are sent explicitly on route changes.
-      (fbq as Fbq & { disablePushState?: boolean }).disablePushState = true;
+      // Meta otherwise sends its own PageView through trackCustom on route changes.
+      fbq.disablePushState = true;
       fbq.push = fbq;
       fbq.loaded = true;
       fbq.version = "2.0";
