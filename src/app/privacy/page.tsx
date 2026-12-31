@@ -35,6 +35,20 @@ export default function PrivacyPage() {
               : null}
           </p>
         ) : null}
+        {/^\d+$/.test((process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "").trim()) ? (
+          <p>
+            When Meta advertising is enabled, True Corner Home uses the Meta advertising pixel, and Meta may set
+            advertising cookies on your browser. We share information about pages visited, products viewed, items
+            added to the cart, checkouts started, and completed purchases with Meta to measure our ads and show
+            relevant ads on Facebook and Instagram, including ads to people who have visited our shop. You can manage
+            ad preferences in your Facebook or Instagram account settings and block cookies in your browser. Learn
+            more in{" "}
+            <a href="https://www.facebook.com/privacy/policy/" className="underline" target="_blank" rel="noreferrer">
+              Meta&apos;s privacy policy
+            </a>
+            .
+          </p>
+        ) : null}
         <p>True Corner Home does not sell customer information.</p>
         <p>To ask about an order or request a correction, use the contact page and include the email used at checkout.</p>
       </div>

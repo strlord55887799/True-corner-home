@@ -30,3 +30,7 @@ export function parseMetaProducts(value: string): { id: string; quantity: number
   }
   return [...lines.entries()].map(([id, quantity]) => ({ id, quantity }));
 }
+
+export function optionalFeedId(catalogId: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(ids, catalogId) ? ids[catalogId] : undefined;
+}

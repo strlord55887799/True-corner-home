@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { MetaViewContent } from "@/components/MetaPixel";
+import { feedId } from "@/lib/feed-ids";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { BundleCollage } from "@/components/BundleCollage";
@@ -58,6 +60,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+<MetaViewContent catalogId={bundle.id} id={feedId(bundle.id)} name={bundle.name} price={bundle.price} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">

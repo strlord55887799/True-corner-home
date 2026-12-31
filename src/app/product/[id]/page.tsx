@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { MetaViewContent } from "@/components/MetaPixel";
+import { feedId } from "@/lib/feed-ids";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { FrequentlyBoughtTogether } from "@/components/FrequentlyBoughtTogether";
@@ -99,6 +101,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-32 md:pb-8">
+<MetaViewContent catalogId={product.id} id={feedId(product.id)} name={product.name} price={product.price} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { META_PIXEL_ID, sendMetaEvent, type MetaItem } from "@/lib/meta-pixel";
+
+const sentMetaPurchases = new Set<string>();
 
 type PurchaseItem = {
   item_id: string;
@@ -20,11 +23,13 @@ export function PurchaseTracker({
   value,
   items,
   paid,
+  metaItems,
 }: {
   orderId: string;
   value: number;
   items: PurchaseItem[];
   paid: boolean;
+  metaItems?: MetaItem[];
 }) {
   useEffect(() => {
     if (!paid) return;
@@ -71,6 +76,33 @@ export function PurchaseTracker({
       window.clearTimeout(stop);
     };
   }, [orderId, value, items, paid]);
+
+  useEffect(() => {
+    if (!paid || !META_PIXEL_ID || !orderId || !metaItems?.length) return;
+    const key = `tch-purchase-meta-${orderId}`;
+    const fire = () => {
+      if (sentMetaPurchases.has(key)) return;
+      try {
+        if (window.localStorage.getItem(key)) return;
+      } catch {
+        // Fall back to the in-memory record for this page.
+      }
+      if (!sendMetaEvent("Purchase", metaItems, { value, orderId })) return;
+      sentMetaPurchases.add(key);
+      try {
+        window.localStorage.setItem(key, "1");
+      } catch {
+        // The in-memory record still prevents duplicates on this page.
+      }
+    };
+    if (navigator.locks) {
+      void navigator.locks.request(key, () => { fire(); }).catch(() => {
+        // Tracking must never interrupt the confirmation page.
+      });
+    } else {
+      fire();
+    }
+  }, [orderId, value, metaItems, paid]);
 
   return null;
 }

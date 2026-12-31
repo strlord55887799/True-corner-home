@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useCart } from "./CartProvider";
+import { finishMetaCheckout, trackMetaCart } from "@/lib/meta-pixel";
 import { DiscountHint } from "./DiscountHint";
 import { getSellable, money, shippingFor, store } from "@/lib/catalog";
 
@@ -62,6 +63,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
     };
 
     try {
+      const metaCheckout = trackMetaCart("InitiateCheckout", lines);
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -75,6 +77,7 @@ function CheckoutFormInner({ payments }: { payments: "demo" | "stripe" }) {
       };
       if (!response.ok) throw new Error(data.error || "Checkout failed.");
       if (data.url) {
+        await finishMetaCheckout(metaCheckout);
         window.location.href = data.url;
         return;
       }

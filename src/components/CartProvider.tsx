@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { trackMetaCart } from "@/lib/meta-pixel";
 
 export type CartLine = {
   id: string;
@@ -24,6 +25,10 @@ const STORAGE_KEY = "tch-cart-v1";
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
+  const linesRef = useRef<CartLine[]>([]);
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
 
   useEffect(() => {
     try {
@@ -56,6 +61,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count,
       ready,
       add: (id, quantity = 1) => {
+        const previous = linesRef.current.find((line) => line.id === id)?.quantity ?? 0;
+        const next = previous
+          ? Math.min(20, previous + quantity)
+          : Math.min(20, Math.max(1, quantity));
+        const added = next - previous;
+        if (added > 0) {
+          linesRef.current = previous
+            ? linesRef.current.map((line) => (line.id === id ? { ...line, quantity: next } : line))
+            : [...linesRef.current, { id, quantity: next }];
+          void trackMetaCart("AddToCart", [{ id, quantity: added }]);
+        }
         setLines((current) => {
           const existing = current.find((line) => line.id === id);
           if (!existing) return [...current, { id, quantity: Math.min(20, Math.max(1, quantity)) }];

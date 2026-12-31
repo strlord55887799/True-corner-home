@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PurchaseTracker } from "@/components/PurchaseTracker";
+import { optionalFeedId } from "@/lib/feed-ids";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ThankYouSignup } from "@/components/ThankYouSignup";
 import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
@@ -45,6 +46,12 @@ export default async function CheckoutSuccessPage({
             price: item.unitPrice,
             quantity: item.quantity,
           }))}
+          metaItems={order.items.every((item) => optionalFeedId(item.id)) ? order.items.map((item) => ({
+            id: optionalFeedId(item.id) ?? "",
+            name: item.name,
+            price: item.unitPrice,
+            quantity: item.quantity,
+          })) : undefined}
         />
         <h1 className="font-serif text-4xl text-forest">Thank you</h1>
         <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>

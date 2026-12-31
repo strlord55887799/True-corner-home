@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "./CartProvider";
+import { finishMetaCheckout, trackMetaCart } from "@/lib/meta-pixel";
 import { FreeShippingProgress } from "./FreeShippingProgress";
 import { displayedCartTotals, type CheckoutQuote } from "@/lib/cart-totals";
 import { money } from "@/lib/money";
@@ -170,6 +171,7 @@ export function MiniCart() {
     setPending(true);
     setError("");
     try {
+      const metaCheckout = trackMetaCart("InitiateCheckout", lines);
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -177,6 +179,7 @@ export function MiniCart() {
       });
       const data = (await response.json()) as { error?: string; url?: string };
       if (!response.ok || !data.url) throw new Error(data.error || "Checkout failed.");
+      await finishMetaCheckout(metaCheckout);
       window.location.href = data.url;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Checkout failed.");
