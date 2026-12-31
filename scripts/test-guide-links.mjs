@@ -7,7 +7,7 @@ const guideSlugs = new Set(guides.map((guide) => guide.slug));
 const shopPaths = new Set(categoryPages.map((page) => page.path));
 const linkPattern = /\]\((\/(?:guides|product|bundle|shop)(?:\/[^)\s]*)?)\)/g;
 
-for (const slug of ["new-year-declutter-plan", "organize-after-the-holidays", "january-closet-reset"]) {
+for (const slug of ["new-year-declutter-plan", "organize-after-the-holidays", "january-closet-reset", "organize-linen-closet-shelf-by-shelf"]) {
   assert.equal(guideSlugs.has(slug), true, slug);
 }
 
