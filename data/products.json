@@ -7289,14 +7289,15 @@
     {
       "id": "over-the-door-hooks",
       "name": "Over-the-door Hooks",
-      "price": 5.99,
+      "price": 3.6,
       "description": "The 2-pack single door plastic organizer hook is a practical solution for maximizing space and organization.",
       "category": "Storage & Organization",
       "image": "/products/over-the-door-hooks.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "red-silicone-spatulas",
@@ -18104,7 +18105,7 @@
     {
       "id": "shower-curtain-and-hook-set",
       "name": "Shower Curtain And Hook Set",
-      "price": 13.99,
+      "price": 10.92,
       "description": "Upgrade any bathroom setup with this shower curtain set, a practical and stylish solution for keeping shower spaces clean and well-coordinated.",
       "category": "Bath",
       "image": "/products/shower-curtain-and-hook-set.jpg",
@@ -18112,7 +18113,8 @@
       "featured": false,
       "placeholder": false,
       "brand": "True Corner Home",
-      "subcategory": "Bed & Bath"
+      "subcategory": "Bed & Bath",
+      "noDiscount": true
     },
     {
       "id": "funny-face-telescopic-microfiber-duster-in-display",
@@ -18460,14 +18462,15 @@
     {
       "id": "electric-lint-remover-in-assorted-colors",
       "name": "Electric Lint Remover In Assorted Colors",
-      "price": 13.99,
+      "price": 9.97,
       "description": "Electric lint remover in assorted colors is a compact and efficient solution for removing lint, fuzz, and fabric pills from clothing, upholstery, and other textiles.",
       "category": "Laundry",
       "image": "/products/electric-lint-remover-in-assorted-colors.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "white-mink-touch-luxury-robes-one-size",
