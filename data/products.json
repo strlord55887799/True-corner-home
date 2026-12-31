@@ -20750,6 +20750,60 @@
       "featured": false,
       "placeholder": false,
       "fixedPrice": 18.99
+    },
+    {
+      "id": "clear-closet-storage-set",
+      "name": "Clear Closet Storage Set",
+      "price": 45.99,
+      "description": "Four matching clear stackable bins with zipper lids and handles for clothes and linens (two 2-packs). Get a matched set in one order, ships free. Typically delivered in 10–20 days.",
+      "category": "Bundles",
+      "image": "/products/clear-stackable-closet-storage-bins-zipper-lids-2-pack.jpg",
+      "productIds": [
+        "clear-stackable-closet-storage-bins-zipper-lids-2-pack",
+        "clear-stackable-closet-storage-bins-zipper-lids-2-pack"
+      ],
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "fixedPrice": 45.99,
+      "noDiscount": true,
+      "deliveryEstimate": "10–20 days"
+    },
+    {
+      "id": "clear-fridge-and-freezer-set",
+      "name": "Clear Fridge and Freezer Set",
+      "price": 53.99,
+      "description": "Four clear stackable bins: two refrigerator organizer bins with cutout handles and two small refrigerator and freezer bins, each 12×8.5×12.5 cm. May arrive in 2 packages. Get a matched set in one order, ships free. Typically delivered in 10–20 days.",
+      "category": "Bundles",
+      "image": "/products/clear-stackable-refrigerator-organizer-bins-2-pack.jpg",
+      "productIds": [
+        "clear-stackable-refrigerator-organizer-bins-2-pack",
+        "clear-stackable-refrigerator-freezer-bins-2-pack"
+      ],
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "fixedPrice": 53.99,
+      "noDiscount": true,
+      "deliveryEstimate": "10–20 days"
+    },
+    {
+      "id": "clear-drawer-storage-set",
+      "name": "Clear Drawer Storage Set",
+      "price": 53.99,
+      "description": "Four clear-gray, 6-compartment stackable pull-out drawer organizers for small items on a desk or in a closet or cabinet (two 2-packs). Get a matched set in one order, ships free. Typically delivered in 10–20 days.",
+      "category": "Bundles",
+      "image": "/products/clear-stackable-pull-out-storage-drawers-2-pack.jpg",
+      "productIds": [
+        "clear-stackable-pull-out-storage-drawers-2-pack",
+        "clear-stackable-pull-out-storage-drawers-2-pack"
+      ],
+      "inStock": true,
+      "featured": false,
+      "placeholder": false,
+      "fixedPrice": 53.99,
+      "noDiscount": true,
+      "deliveryEstimate": "10–20 days"
     }
   ]
 }

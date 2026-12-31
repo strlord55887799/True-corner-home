@@ -28,7 +28,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const bundle = getBundle(id);
   if (!bundle) notFound();
-  const included = bundle.productIds.map((productId) => getProduct(productId)).filter(Boolean);
+  const included = [...new Set(bundle.productIds)].map((productId) => getProduct(productId)).filter(Boolean);
   const savingsLine = bundleSavingsText(bundle);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -91,7 +91,9 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
               product ? (
                 <li key={product.id}>
                   <Link href={`/product/${product.id}`} className="text-forest underline">
-                    {product.name}
+                    {bundle.productIds.filter((id) => id === product.id).length > 1
+                      ? bundle.productIds.filter((id) => id === product.id).length + " × " + product.name
+                      : product.name}
                   </Link>
                 </li>
               ) : null,

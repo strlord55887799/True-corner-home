@@ -32,6 +32,8 @@ export type Bundle = {
   productIds: string[];
   fixedPrice?: number;
   listedThrough?: string;
+  noDiscount?: boolean;
+  deliveryEstimate?: string;
 };
 
 export type StoreSettings = {
@@ -126,10 +128,10 @@ const collageExcludedIds = new Set([
 ]);
 
 export function bundleCollageImages(productIds: string[]): string[] {
-  return productIds
+  return [...new Set(productIds
     .filter((id) => !collageExcludedIds.has(id))
     .map((id) => getProduct(id)?.image)
-    .filter((image): image is string => Boolean(image));
+    .filter((image): image is string => Boolean(image)))];
 }
 
 export function getProduct(id: string): Product | undefined {
@@ -247,7 +249,8 @@ export type CartItemView = {
 export function cartItemView(id: string): CartItemView | undefined {
   const item = getSellable(id);
   if (!item) return undefined;
-  const deliveryEstimate = getProduct(item.id)?.deliveryEstimate;
+  const bundle = getBundle(item.id);
+  const deliveryEstimate = getProduct(item.id)?.deliveryEstimate ?? bundle?.deliveryEstimate;
   return { id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock,
     ...(deliveryEstimate ? { deliveryEstimate } : {}) };
 }

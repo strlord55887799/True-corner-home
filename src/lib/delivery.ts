@@ -7,6 +7,7 @@ function estimate(id: string): string {
   if (product) return product.deliveryEstimate ?? DEFAULT_DELIVERY_ESTIMATE;
   const bundle = getBundle(id);
   if (bundle) {
+    if (bundle.deliveryEstimate) return bundle.deliveryEstimate;
     for (const part of bundle.productIds) {
       const custom = getProduct(part)?.deliveryEstimate;
       if (custom) return custom;

@@ -123,10 +123,10 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
       lineTotal: Math.round(item.price * quantity * 100) / 100,
       image: item.image,
       components: bundle
-        ? bundle.productIds.map((productId) => ({
+        ? [...new Set(bundle.productIds)].map((productId) => ({
             id: productId,
             name: getProduct(productId)?.name ?? productId,
-            quantity,
+            quantity: quantity * bundle.productIds.filter((id) => id === productId).length,
           }))
         : undefined,
     });
@@ -154,7 +154,7 @@ export async function priceCart(lines: CartLineInput[], options: PriceOptions = 
     const rate = codeDiscountRate(code);
     const costs = await getSupplierCosts(items.map((item) => item.id));
     const eligible = items.map((item) => {
-      if (item.kind === "bundle") return false;
+      if (item.kind === "bundle" || getBundle(item.id)?.noDiscount) return false;
       const product = getProduct(item.id);
       if (product?.noDiscount) return false;
       if (!costs) return true;
