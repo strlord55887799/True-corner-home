@@ -41,14 +41,14 @@ for (const id of homepageHeroIds) {
 }
 
 const expected = {
-  "cozy-corner": { price: 48.99, savings: 5.97 },
+  "cozy-corner": { price: 48.99, savings: 1.95 },
   "closet-reset": { price: 37.99, savings: 1.66 },
   "entryway-reset": { price: 36.49, savings: 1.13 },
   "laundry-and-closet": { price: 46.49, savings: 1.36 },
-  "floor-care": { price: 32.49, savings: 1.09 },
+  "floor-care": { price: 32.49, savings: 1.0 },
   "holiday-storage": { price: 47.49, savings: 5.49 },
-  "bedroom-storage": { price: 38.99, savings: 1.17 },
-  "kitchen-sink": { price: 31.49, savings: 1.2 },
+  "bedroom-storage": { price: 31.96, savings: 4.18 },
+  "kitchen-sink": { price: 27.84, savings: 3.55 },
   "housewarming-fix-it": { price: 33.99, savings: 1.49 },
   "detail-dusting": { price: 18.99, savings: 1.18 },
 };

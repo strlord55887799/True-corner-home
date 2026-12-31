@@ -98,7 +98,7 @@
     {
       "id": "ever-spring-20-oz-glass-foaming-dish-soap-dispenser",
       "name": "Ever Spring 20 Oz Glass Foaming Dish Soap Dispenser",
-      "price": 8.97,
+      "price": 7.67,
       "description": "This 20 oz Ever Spring glass dispenser uses a white foaming pump to dispense concentrated dish soap. Built-in measurement markings and fill lines make mixing and refilling simple, and the non-slip silicone base keeps it steady by the sink.",
       "category": "Kitchen & Dining",
       "image": "/products/ever-spring-20-oz-glass-foaming-dish-soap-dispenser.jpg",
@@ -407,7 +407,7 @@
     {
       "id": "broom-dustpan-with-handle-set",
       "name": "Broom & Dustpan With Handle Set",
-      "price": 7.97,
+      "price": 7.88,
       "description": "This plastic cleaning set includes a 36-inch angled broom with an 8.5-inch-wide bristle head and a 10 x 9 x 2.75-inch dustpan with a 30-inch handle. The pieces snap together for compact storage, and the set comes in assorted colors.",
       "category": "Cleaning",
       "image": "/products/broom-dustpan-with-handle-set.jpg",
@@ -580,7 +580,7 @@
     {
       "id": "faux-fur-collapsible-storage-ottoman-cube",
       "name": "Small Faux Fur Storage Ottoman",
-      "price": 29.99,
+      "price": 25.97,
       "description": "This 10 x 10 x 10-inch faux fur ottoman stores blankets, books, toys, or accessories and can also be used as a seat or footrest supporting up to 200 lbs. It folds down for storage when not in use.",
       "category": "Storage & Organization",
       "image": "/products/faux-fur-collapsible-storage-ottoman-cube.jpg",
@@ -592,7 +592,8 @@
         "Sold as one retail unit"
       ],
       "bestSeller": true,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "collapsible-bucket-and-squeegee-cleaning-set",
@@ -897,14 +898,15 @@
     {
       "id": "dual-mode-white-led-flashlight-and-lantern",
       "name": "Dual Mode White Led Flashlight And Lantern",
-      "price": 5.99,
+      "price": 5.72,
       "description": "Designed with dual lighting modes, this compact unit functions as both a focused LED flashlight for directional illumination and a lantern for wider area lighting.",
       "category": "Hardware & Tools",
       "image": "/products/dual-mode-white-led-flashlight-and-lantern.jpg",
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "brand": "True Corner Home"
+      "brand": "True Corner Home",
+      "noDiscount": true
     },
     {
       "id": "2-5-varnish-handle-angled-wall-paint-brush-for-latex-and-water-based-paint",
@@ -945,7 +947,7 @@
     {
       "id": "100-piece-12-cable-ties",
       "name": "100 Piece 12\" Cable Ties",
-      "price": 4.47,
+      "price": 3.97,
       "description": "Each tie measures 12 inches in length, providing ample size for bundling and securing cables, wires, and other items.",
       "category": "Hardware & Tools",
       "image": "/products/100-piece-12-cable-ties.jpg",
@@ -20517,7 +20519,7 @@
     {
       "id": "bedroom-storage",
       "name": "Bedroom Storage",
-      "price": 38.99,
+      "price": 31.96,
       "description": "A collapsible storage ottoman and a three-tier shoe rack for a bedroom reset.",
       "category": "Bundles",
       "image": "/products/bundle-bedroom-storage.jpg",
@@ -20528,12 +20530,12 @@
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "fixedPrice": 38.99
+      "fixedPrice": 31.96
     },
     {
       "id": "kitchen-sink",
       "name": "Kitchen Sink",
-      "price": 31.49,
+      "price": 27.84,
       "description": "A bamboo corner dish rack with matching glass dish soap and hand soap dispensers.",
       "category": "Bundles",
       "image": "/products/bundle-kitchen-sink.jpg",
@@ -20545,7 +20547,7 @@
       "inStock": true,
       "featured": false,
       "placeholder": false,
-      "fixedPrice": 31.49
+      "fixedPrice": 27.84
     },
     {
       "id": "housewarming-fix-it",

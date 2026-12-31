@@ -8,10 +8,19 @@ import {
 } from "../src/lib/discounts.ts";
 import { getBundle, getProduct } from "../src/lib/catalog.ts";
 
-const eligible = getProduct("faux-fur-collapsible-storage-ottoman-cube");
+const eligible = getProduct("magic-static-duster");
 const sale = getProduct("tape-measure");
 assert.equal(Boolean(eligible?.noDiscount), false);
 assert.equal(sale?.noDiscount, true);
+for (const id of [
+  "ever-spring-20-oz-glass-foaming-dish-soap-dispenser",
+  "broom-dustpan-with-handle-set",
+  "faux-fur-collapsible-storage-ottoman-cube",
+  "dual-mode-white-led-flashlight-and-lantern",
+  "100-piece-12-cable-ties",
+]) {
+  assert.equal(getProduct(id)?.noDiscount, true, id);
+}
 
 const mixed = applyEligibleDiscount(
   [Math.round(eligible.price * 100), Math.round(sale.price * 100)],
