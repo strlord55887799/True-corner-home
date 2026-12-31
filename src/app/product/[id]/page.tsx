@@ -153,10 +153,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </div>
           <p className="mt-4 text-sm text-muted">{product.inStock ? "In stock" : "Currently out of stock"}</p>
           <p className="mt-2 text-sm text-muted">
-            Typically delivered in 3–7 business days. Free shipping on orders of $45+; otherwise $5.99. Unused items can
+            Typically delivered in {product.deliveryEstimate ?? "3–7 business days"}. Free shipping on orders of $45+; otherwise $5.99. Unused items can
             be returned within 30 days of delivery.
           </p>
-          <HolidayNote />
+          <HolidayNote deliveryEstimate={product.deliveryEstimate} />
           <TrustBadges />
         </div>
       </div>

@@ -2,9 +2,11 @@ import "server-only";
 import { sql } from "./db";
 
 export type SupplierRecord = {
+  supplier?: string;
+  variant?: string;
   itemNumber: string;
   productUrl: string;
-  casePack: number;
+  casePack: number | string;
   casePrice?: number;
   unitCost: number;
   storeUnits?: number;
@@ -38,7 +40,12 @@ export async function getSuppliers(ids: string[]): Promise<Map<string, SupplierR
     );
     for (const row of rows) {
       const record = asRecord(row.data);
-      if (record) found.set(row.product_id, record);
+      if (record?.supplier) {
+        const details = [record.supplier, record.itemNumber];
+        if (record.variant) details.push("variant: " + record.variant);
+        if (record.storeUnits != null) details.push("units per store item: " + record.storeUnits);
+        found.set(row.product_id, { ...record, itemNumber: details.join(" · "), casePack: record.casePack ?? "n/a" });
+      } else if (record) found.set(row.product_id, record);
     }
   } catch {
     return new Map();

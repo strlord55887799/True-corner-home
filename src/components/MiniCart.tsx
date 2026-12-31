@@ -12,6 +12,7 @@ type CartItem = {
   id: string;
   name: string;
   price: number;
+  deliveryEstimate?: string;
 };
 
 type Upsell = {
@@ -226,8 +227,11 @@ export function MiniCart() {
                       if (!item) return null;
                       return (
                         <li key={line.id} className="flex items-start justify-between gap-3">
-                          <span className="line-clamp-2 min-w-0">
-                            {item.name} × {line.quantity}
+                          <span className="min-w-0">
+                            <span className="line-clamp-2">{item.name} × {line.quantity}</span>
+                            {item.deliveryEstimate ? (
+                              <span className="block text-xs text-muted">Typically delivered in {item.deliveryEstimate}.</span>
+                            ) : null}
                           </span>
                           <span className="shrink-0">{money(item.price * line.quantity)}</span>
                         </li>

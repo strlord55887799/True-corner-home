@@ -4,6 +4,7 @@ import { sql } from "./db";
 import type { OrderRecord } from "./checkout";
 import { socialEmailLines } from "./social";
 import { supportEmail } from "./site";
+import { deliveryNotes } from "./delivery";
 
 const OWNER_EMAIL = "danmitchell085@gmail.com";
 function mailFrom(): string {
@@ -117,6 +118,10 @@ export function customerOrderEmailBody(order: OrderRecord): string {
     "",
     ...socialEmailLines(),
   );
+  const delivery = deliveryNotes(order.items);
+  if (delivery.length > 0) {
+    lines.splice(lines.length - socialEmailLines().length, 0, "Delivery:", ...delivery, "");
+  }
   return lines.join("\n");
 }
 

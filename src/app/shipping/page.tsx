@@ -13,7 +13,7 @@ export default function ShippingPage() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="font-serif text-4xl text-forest">Shipping</h1>
       <div className="mt-6 space-y-4 leading-7">
-        <p>Orders are typically delivered in 3–7 business days.</p>
+        <p>Orders are typically delivered in 3–7 business days, unless the product page lists a different delivery estimate. Items with different delivery times may arrive separately.</p>
         <p>
           Free shipping on orders of {money(store.freeShippingOver)} or more. Orders under{" "}
           {money(store.freeShippingOver)} ship for {money(store.shippingFlatRate)}. The free-shipping threshold uses the

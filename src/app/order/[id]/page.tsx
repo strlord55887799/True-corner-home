@@ -4,6 +4,7 @@ import { PurchaseTracker } from "@/components/PurchaseTracker";
 import { SocialLinks } from "@/components/SocialLinks";
 import { getOrderForConfirmation } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
+import { deliveryNotes } from "@/lib/delivery";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order" };
@@ -62,6 +63,9 @@ export default async function OrderPage({
           <span>{money(order.total_cents / 100)}</span>
         </div>
       </div>
+      {deliveryNotes(order.items).map((note) => (
+        <p key={note} className="mt-2 text-sm text-muted">{note}</p>
+      ))}
       <SocialLinks tone="page" />
       <Link href="/shop" className="mt-6 inline-block text-forest underline">
         Keep shopping

@@ -4,6 +4,7 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { ThankYouSignup } from "@/components/ThankYouSignup";
 import { fulfillStripeSession, orderConfirmationPath } from "@/lib/checkout";
 import { money } from "@/lib/catalog";
+import { deliveryNotes } from "@/lib/delivery";
 import { subscriberStatus } from "@/lib/subscribers";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,9 @@ export default async function CheckoutSuccessPage({
         <h1 className="font-serif text-4xl text-forest">Thank you</h1>
         <p className="mt-3 text-muted">Your payment went through. Order {order.id} is recorded.</p>
         <p className="mt-2">Total {money(order.total_cents / 100)}</p>
+        {deliveryNotes(order.items).map((note) => (
+          <p key={note} className="mt-2 text-sm text-muted">{note}</p>
+        ))}
         {order.marketing_opt_in ? (
           <p className="mt-3 text-sm">Thanks for joining our email list. We&apos;ll send you home tips and offers from True Corner Home.</p>
         ) : null}

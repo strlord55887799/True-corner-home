@@ -1,4 +1,4 @@
-import { cents } from "./catalog";
+import { cents, getProduct } from "./catalog";
 import type { PricedCart } from "./checkout";
 
 export function checkoutLineItems(priced: PricedCart) {
@@ -8,7 +8,12 @@ export function checkoutLineItems(priced: PricedCart) {
       price_data: {
         currency: "usd" as const,
         unit_amount: cents(item.lineTotal),
-        product_data: { name: item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name },
+        product_data: {
+          name: item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name,
+          ...(getProduct(item.id)?.deliveryEstimate
+            ? { description: "Typically delivered in " + getProduct(item.id)?.deliveryEstimate + "." }
+            : {}),
+        },
       },
     })),
     ...(priced.shipping > 0

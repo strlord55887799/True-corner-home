@@ -16,6 +16,7 @@ export type Product = {
   brand?: string;
   subcategory?: string;
   noDiscount?: boolean;
+  deliveryEstimate?: string;
 };
 
 export type Bundle = {
@@ -240,12 +241,15 @@ export type CartItemView = {
   price: number;
   image: string;
   inStock: boolean;
+  deliveryEstimate?: string;
 };
 
 export function cartItemView(id: string): CartItemView | undefined {
   const item = getSellable(id);
   if (!item) return undefined;
-  return { id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock };
+  const deliveryEstimate = getProduct(item.id)?.deliveryEstimate;
+  return { id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock,
+    ...(deliveryEstimate ? { deliveryEstimate } : {}) };
 }
 
 export function cartCategoryUpsells(cartIds: string[], limit = 3): CartItemView[] {

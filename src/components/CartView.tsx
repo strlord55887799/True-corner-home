@@ -16,6 +16,7 @@ type CartItem = {
   price: number;
   image: string;
   inStock: boolean;
+  deliveryEstimate?: string;
 };
 
 export function CartView() {
@@ -97,6 +98,9 @@ export function CartView() {
           <div className="min-w-0 flex-1">
             <p className="font-medium">{line.item.name}</p>
             <p className="text-sm text-muted">{money(line.item.price)}</p>
+            {line.item.deliveryEstimate ? (
+              <p className="text-sm text-muted">Typically delivered in {line.item.deliveryEstimate}.</p>
+            ) : null}
             <div className="mt-2 flex items-center gap-2">
               <button
                 type="button"
@@ -138,6 +142,9 @@ export function CartView() {
           <span>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</span>
         </div>
         <p className="mt-2 text-xs text-muted">Free shipping on orders of {money(freeShippingOver)} or more after discount.</p>
+        {items.some((line) => line.item.deliveryEstimate) && items.some((line) => !line.item.deliveryEstimate) ? (
+          <p className="mt-2 text-xs text-muted">Items with different delivery times may arrive separately. Other items are typically delivered in 3–7 business days.</p>
+        ) : null}
         <DiscountHint />
         <div className="mt-3 flex justify-between font-medium">
           <span>Total</span>
