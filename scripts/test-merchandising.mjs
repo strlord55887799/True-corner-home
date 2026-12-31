@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { bundleCollageImages, bundleListed, bundleSavings, featuredBundles, featuredProducts, getBundle, getProduct, listedBundles } from "../src/lib/catalog.ts";
 import { heroCopy, homepageHeroIds } from "../src/lib/hero-copy.ts";
+import { isTrending, trendingIds, trendingProducts } from "../src/lib/merch.ts";
 import { BUNDLE_BANNER } from "../src/lib/seasonal-copy.ts";
 import { metaDescription } from "../src/lib/site.ts";
 
@@ -27,6 +28,34 @@ assert.deepEqual(
   ],
 );
 assert.equal(homepageHeroIds.includes("faux-fur-collapsible-storage-ottoman-cube"), false);
+assert.deepEqual(trendingIds, [
+  "space-saver-hangers",
+  "55-x-20-5-easy-assemble-10-tier-shoe-storage-rack",
+  "2-pack-vacuum-space-saver-storage-bags",
+  "2-pack-11-5-gray-foldable-fleece-cube-storage-organizer",
+  "3-tier-rolling-storage-and-organization-utility-cart-with-wheels-and-handles-in-assorted-colors",
+  "fridgemate-24-pc-food-storage-container-set",
+  "propert-5-kg-11-lb-glass-top-digital-food-scale",
+  "foldable-fabric-storage-bin-with-lid-collapsible-organizer-box",
+  "300ml-humidifier-with-clear-tank",
+  "shower-curtain-and-hook-set",
+  "electric-lint-remover-in-assorted-colors",
+  "neatnix-set-of-2-extendables-sock-organizer",
+  "3-pack-microfiber-reusable-cleaning-cloths",
+  "3-pack-multi-color-all-purpose-scrub-sponges-set",
+]);
+assert.equal(trendingIds.length, 14);
+assert.deepEqual(
+  trendingProducts().map((product) => product.id),
+  trendingIds.filter((id) => getProduct(id)?.inStock),
+);
+for (const id of trendingIds) {
+  const product = getProduct(id);
+  if (!product || !product.inStock) continue;
+  assert.equal(isTrending(id), true, id);
+}
+assert.equal(isTrending("picture-hanging-kit"), false);
+assert.equal(isTrending("magic-static-duster"), false);
 const cozy = getBundle("cozy-corner");
 assert.ok(cozy);
 assert.deepEqual(bundleCollageImages(cozy.productIds), [

@@ -6,6 +6,7 @@ import { articles } from "@/lib/articles";
 import { categoryPages } from "@/lib/category-seo";
 import { featuredBundles, getProduct } from "@/lib/catalog";
 import { homepageHeroButtonId, homepageHeroIds } from "@/lib/hero-copy";
+import { trendingProducts } from "@/lib/merch";
 import { guides } from "@/lib/guides";
 import { HOME_OG_ALT, HOME_OG_TITLE, homeHeroSupport, homeMeta } from "@/lib/seasonal-copy";
 import { pageMetadata } from "@/lib/site";
@@ -28,6 +29,7 @@ export async function generateMetadata() {
 export default async function HomePage() {
   await connection();
   const products = homepageHeroIds.map((id) => getProduct(id)).filter((product) => product?.inStock);
+  const trending = trendingProducts();
   const bundles = featuredBundles();
 
   return (
@@ -58,6 +60,19 @@ export default async function HomePage() {
           />
         </div>
       </section>
+
+      {trending.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 py-6">
+          <h2 className="font-serif text-3xl text-forest">Trending now</h2>
+          <div className="mt-4 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+            {trending.map((product, index) => (
+              <div key={product.id} className="w-44 shrink-0 lg:w-auto">
+                <ProductCard item={product} priority={index < 2} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-6xl px-4 py-6">
         <h2 className="font-serif text-3xl text-forest">Shop by category</h2>

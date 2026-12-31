@@ -15,6 +15,7 @@ import { HolidayNote } from "@/components/HolidayNote";
 import { codeAppliesToProduct } from "@/lib/code-eligibility";
 import { trimFillerDescription, usefulDetails } from "@/lib/product-copy";
 import { jan10Active } from "@/lib/discounts";
+import { isTrending } from "@/lib/merch";
 
 export const revalidate = 3600;
 
@@ -121,6 +122,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </p>
           {product.bestSeller ? (
             <p className="mt-2 inline-block rounded-full bg-forest px-3 py-1 text-xs font-medium text-paper">Best Seller</p>
+          ) : null}
+          {isTrending(product.id) ? (
+            <p className="mt-2 inline-block rounded-full bg-clay px-3 py-1 text-xs font-medium text-paper">Trending</p>
           ) : null}
           <h1 className="mt-2 font-serif text-4xl text-forest">{hero?.headline ?? product.name}</h1>
           <p className="mt-3 text-2xl">{money(product.price)}</p>
