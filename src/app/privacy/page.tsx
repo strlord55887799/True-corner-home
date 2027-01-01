@@ -49,6 +49,16 @@ export default function PrivacyPage() {
             .
           </p>
         ) : null}
+        <p>
+          If you submit a product review, we store your order ID, the email used at checkout, the display name you choose,
+          your rating, review text, optional title, and an optional photo. We use the order ID and email only to confirm
+          that the review comes from a paid order for that item. Reviews stay hidden until we approve them. If approved,
+          the display name, rating, review text, title, and photo may be shown publicly on the product or bundle page.
+          Your email and order ID are not shown publicly. Photos are resized and stored without location or other photo
+          metadata. Pending or rejected photos are not public. We keep review submissions until you ask us to delete them,
+          or until they are no longer needed to operate the reviews. To ask us to change or delete a review or photo,
+          use the contact page.
+        </p>
         <p>True Corner Home does not sell customer information.</p>
         <p>To ask about an order or request a correction, use the contact page and include the email used at checkout.</p>
       </div>

@@ -1,3 +1,7 @@
+import { ProductReviews } from "@/components/ProductReviews";
+import { getReviewsSafe, reviewSchema } from "@/lib/reviews";
+import { reviewProduct } from "@/lib/review-store";
+import { serializeJsonLd } from "@/lib/review-types";
 import Link from "next/link";
 import { MetaViewContent } from "@/components/MetaPixel";
 import { feedId } from "@/lib/feed-ids";
@@ -32,6 +36,8 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   if (!bundle) notFound();
   const included = [...new Set(bundle.productIds)].map((productId) => getProduct(productId)).filter(Boolean);
   const savingsLine = bundleSavingsText(bundle);
+  const reviewItem = reviewProduct(bundle.id, "bundle")!;
+  const reviewData = await getReviewsSafe(reviewItem.id);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -39,6 +45,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
     image: absoluteUrl(bundle.image),
     description: bundle.description,
     sku: bundle.id,
+    ...reviewSchema(reviewData),
     brand: { "@type": "Brand", name: SITE_NAME },
     offers: {
       "@type": "Offer",
@@ -61,7 +68,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
 <MetaViewContent catalogId={bundle.id} id={feedId(bundle.id)} name={bundle.name} price={bundle.price} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
         <Link href="/shop" className="text-forest underline">
@@ -110,6 +117,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
         <TrustBadges />
       </div>
       </div>
+      <ProductReviews product={reviewItem} data={reviewData} />
     </div>
   );
 }

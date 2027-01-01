@@ -1,3 +1,7 @@
+import { ProductReviews } from "@/components/ProductReviews";
+import { getReviewsSafe, reviewSchema } from "@/lib/reviews";
+import { reviewProduct } from "@/lib/review-store";
+import { serializeJsonLd } from "@/lib/review-types";
 import Link from "next/link";
 import { MetaViewContent } from "@/components/MetaPixel";
 import { feedId } from "@/lib/feed-ids";
@@ -56,6 +60,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const codeApplies = await codeAppliesToProduct(product.id);
   const codeName = jan10Active() ? "JAN10" : "WELCOME10";
   const categoryHref = categoryPath(product.category, product.subcategory);
+  const reviewItem = reviewProduct(product.id, "product")!;
+  const reviewData = await getReviewsSafe(reviewItem.id);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -63,6 +69,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     image: absoluteUrl(product.image),
     description: product.description,
     sku: product.id,
+    ...reviewSchema(reviewData),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     offers: {
       "@type": "Offer",
@@ -102,7 +109,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-32 md:pb-8">
 <MetaViewContent catalogId={product.id} id={feedId(product.id)} name={product.name} price={product.price} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
         <Link href="/shop" className="text-forest underline">
@@ -123,9 +130,6 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               {product.category}
             </Link>
           </p>
-          {product.bestSeller ? (
-            <p className="mt-2 inline-block rounded-full bg-forest px-3 py-1 text-xs font-medium text-paper">Best Seller</p>
-          ) : null}
           {isTrending(product.id) ? (
             <p className="mt-2 inline-block rounded-full bg-clay px-3 py-1 text-xs font-medium text-paper">Trending</p>
           ) : null}
@@ -163,6 +167,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <TrustBadges />
         </div>
       </div>
+      <ProductReviews product={reviewItem} data={reviewData} />
       {boughtTogether ? <FrequentlyBoughtTogether bundle={boughtTogether.bundle} items={boughtTogether.items} /> : null}
       {productBundles.length > 0 ? (
         <section className="mt-12">

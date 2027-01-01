@@ -20,9 +20,6 @@ export function ProductCard({ item, priority = false }: { item: Product | Bundle
         <div className="flex items-start justify-between gap-2 sm:gap-3">
           <div>
             <p className="text-[10px] uppercase tracking-wide text-muted sm:text-xs">{item.category}</p>
-            {"bestSeller" in item && item.bestSeller ? (
-              <p className="mt-1 inline-block rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-paper">Best Seller</p>
-            ) : null}
             {!("productIds" in item) && isTrending(item.id) ? (
               <p className="mt-1 inline-block rounded-full bg-clay px-2 py-0.5 text-xs font-medium text-paper">Trending</p>
             ) : null}

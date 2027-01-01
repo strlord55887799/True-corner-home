@@ -263,16 +263,17 @@ export function cartCategoryUpsells(cartIds: string[], limit = 3): CartItemView[
   );
   if (categories.size === 0) return [];
   return products
-    .filter((item) => item.inStock && categories.has(item.category) && !cartIds.includes(item.id))
+    .filter((item) => item.inStock && categories.has(item.category) && !cartIds.includes(item.id) && item.price >= 8 && item.price <= 20)
+    .sort((a, b) => b.price - a.price || a.id.localeCompare(b.id))
     .slice(0, limit)
     .map((item) => ({ id: item.id, name: item.name, price: item.price, image: item.image, inStock: item.inStock }));
 }
 
 export function gapCloserProducts(excludeIds: string[], gap: number, limit = 4): CartItemView[] {
-  const available = products.filter((item) => item.inStock && !excludeIds.includes(item.id));
-  const underGap = available.filter((item) => item.price <= gap).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
-  const overGap = available.filter((item) => item.price > gap).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
-  return [...underGap, ...overGap].slice(0, limit).map((item) => ({
+  const available = products.filter((item) => item.inStock && !excludeIds.includes(item.id) && item.price >= 8 && item.price <= 20);
+  const closesGap = available.filter((item) => item.price >= gap).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+  const towardGap = available.filter((item) => item.price < gap).sort((a, b) => b.price - a.price || a.id.localeCompare(b.id));
+  return [...closesGap, ...towardGap].slice(0, limit).map((item) => ({
     id: item.id,
     name: item.name,
     price: item.price,

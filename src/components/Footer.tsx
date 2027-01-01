@@ -42,8 +42,10 @@ export function Footer() {
             <Link href="/shipping">Shipping</Link>
             <Link href="/returns">Returns</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms of Service</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/about">About</Link>
+            <a href="https://www.trustpilot.com/review/truecornerhome.com" target="_blank" rel="noopener noreferrer">Trustpilot</a>
           </div>
         </div>
       </div>

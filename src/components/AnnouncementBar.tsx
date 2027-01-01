@@ -41,22 +41,23 @@ export function AnnouncementBar({ shippingLabel }: { shippingLabel: string }) {
 
   return (
     <div className="bg-forest px-4 py-2 text-paper">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-2 text-center text-sm sm:flex-row">
-        <div>
-          <p>{bundleLine}</p>
+      <div className="mx-auto flex max-w-6xl flex-row items-center justify-center gap-2 text-center text-sm">
+        <div className="min-w-0 flex-1">
+          <p className="truncate sm:whitespace-normal">{bundleLine}</p>
         </div>
-        <button type="button" className="rounded-full bg-paper px-3 py-1 text-forest" onClick={() => setOpen((value) => !value)}>
+        <button type="button" className="shrink-0 rounded-full bg-paper px-3 py-1 text-forest" onClick={() => setOpen((value) => !value)}>
           Get email updates
         </button>
         <button
           type="button"
-          className="text-paper/80 underline"
+          aria-label="Dismiss announcement"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-paper/80"
           onClick={() => {
             writeStore("tch-banner-hide-until", String(Date.now() + 7 * DAY));
             setHidden(true);
           }}
         >
-          Dismiss
+          <span aria-hidden="true" className="text-xl leading-none">×</span>
         </button>
       </div>
       {open ? (
